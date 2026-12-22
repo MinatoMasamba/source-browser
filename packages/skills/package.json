@@ -1,0 +1,23 @@
+{
+  "name": "@source-browser/skills",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Socle de compétences génériques multi-agents et sélecteur automatique pour Source Browser",
+  "bin": {
+    "source-skills": "./bin/source-skills.mjs"
+  },
+  "exports": {
+    ".": "./src/index.mjs",
+    "./frontmatter": "./src/frontmatter.mjs",
+    "./validate": "./src/validate.mjs",
+    "./select": "./src/select.mjs",
+    "./manifest": "./src/manifest.mjs",
+    "./adapters": "./src/adapters.mjs"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs",
+    "validate": "node bin/source-skills.mjs validate",
+    "build": "node bin/source-skills.mjs build"
+  }
+}

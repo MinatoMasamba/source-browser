@@ -1,0 +1,50 @@
+{
+  "name": "source-browser",
+  "version": "0.1.0",
+  "type": "module",
+  "description": "Source Browser — navigateur de développement indépendant avec inspecteur visuel, MCP et compétences génériques multi-agents",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "skills:validate": "node packages/skills/bin/source-skills.mjs validate",
+    "skills:build": "node packages/skills/bin/source-skills.mjs build",
+    "skills:sync": "node packages/skills/bin/source-skills.mjs sync",
+    "skills:select": "node packages/skills/bin/source-skills.mjs select",
+    "skills:validate:strict": "node packages/skills/bin/source-skills.mjs validate --json",
+    "test:skills": "node --test packages/skills/test/*.test.mjs",
+    "test:packages": "node --test packages/**/test/*.test.mjs",
+    "test": "node --test packages/core/test/*.test.mjs packages/design-library/test/*.test.mjs packages/skills/test/*.test.mjs packages/source-mapper/test/*.test.mjs packages/mcp-server/test/*.test.mjs packages/storage/test/*.test.mjs packages/widget-factory/test/*.test.mjs scripts/test/*.test.mjs",
+    "dev": "npm run dev -w @source-browser/desktop",
+    "build": "npm run build -w @source-browser/desktop",
+    "start": "npm run start -w @source-browser/desktop",
+    "typecheck": "npm run typecheck -w @source-browser/desktop",
+    "smoke": "node scripts/smoke.mjs",
+    "mcp": "node packages/mcp-server/bin/source-mcp.mjs",
+    "version:patch": "node scripts/version.mjs patch",
+    "version:minor": "node scripts/version.mjs minor",
+    "version:major": "node scripts/version.mjs major"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "license": "MIT",
+  "bin": {
+    "source-browser": "./bin/source-browser.mjs"
+  },
+  "keywords": [
+    "electron",
+    "browser",
+    "inspector",
+    "mcp",
+    "ai",
+    "agents",
+    "design-system",
+    "open-source"
+  ],
+  "dependencies": {
+    "electron": "^35.7.5",
+    "ws": "^8.18.0"
+  }
+}

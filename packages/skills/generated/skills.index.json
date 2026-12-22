@@ -1,0 +1,3101 @@
+{
+  "schemaVersion": "1.0",
+  "standard": "https://agentskills.io/specification",
+  "generatedAt": "2026-12-22T02:01:49.058Z",
+  "skillsDir": ".agents/skills",
+  "count": 62,
+  "skills": [
+    {
+      "id": "accessibility-audit",
+      "name": "accessibility-audit",
+      "description": "Détecte et corrige les problèmes d'accessibilité d'une interface web selon WCAG (contrastes, alternatives textuelles, labels, rôles ARIA, navigation clavier, focus, hiérarchie de titres, formulaires). À utiliser pour un audit d'accessibilité ou avant de livrer un composant.",
+      "version": "1.0.0",
+      "category": "accessibilite",
+      "tags": [
+        "accessibilité",
+        "a11y",
+        "wcag",
+        "contraste",
+        "aria",
+        "clavier",
+        "focus",
+        "lecteur d'écran",
+        "labels"
+      ],
+      "triggers": [
+        "audit accessibilité",
+        "a11y",
+        "wcag",
+        "contraste insuffisant",
+        "aria",
+        "navigation clavier",
+        "accessibility audit"
+      ],
+      "modes": [
+        "design",
+        "inspect",
+        "ai-edit",
+        "test"
+      ],
+      "frameworks": [],
+      "agents": [
+        "opencode",
+        "claude-code",
+        "codex",
+        "deepseek",
+        "generic"
+      ],
+      "path": ".agents/skills/accessibility-audit/SKILL.md",
+      "dir": ".agents/skills/accessibility-audit",
+      "sha256": "13dd96a23aa29b35dc4498bd7e24572471a5c8631a5cc7ccd7e7242cd1ec7d7a",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "13dd96a23aa29b35dc4498bd7e24572471a5c8631a5cc7ccd7e7242cd1ec7d7a"
+        }
+      ],
+      "valid": true
+    },
+    {
+      "id": "accessible-headless-primitives",
+      "name": "accessible-headless-primitives",
+      "description": "S'appuie sur des primitives headless accessibles (Radix UI, React Aria, Base UI, shadcn/ui) pour les comportements complexes — modales, menus, tooltips, combobox — via le pattern asChild plutôt que de coder l'ARIA à la main. À utiliser avant d'implémenter un composant interactif complexe.",
+      "version": "1.0.0",
+      "category": "components",
+      "tags": [
+        "headless",
+        "radix",
+        "react aria",
+        "base ui",
+        "shadcn",
+        "asChild",
+        "accessible",
+        "combobox",
+        "menu",
+        "tooltip"
+      ],
+      "triggers": [
+        "composant accessible",
+        "radix",
+        "react aria",
+        "base ui",
+        "shadcn",
+        "asChild",
+        "combobox",
+        "menu déroulant",
+        "tooltip accessible"
+      ],
+      "modes": [
+        "design",
+        "ai-edit",
+        "edit"
+      ],
+      "frameworks": [],
+      "agents": [
+        "opencode",
+        "claude-code",
+        "codex",
+        "deepseek",
+        "generic"
+      ],
+      "path": ".agents/skills/accessible-headless-primitives/SKILL.md",
+      "dir": ".agents/skills/accessible-headless-primitives",
+      "sha256": "0fb69ef2554a7dec25bbea258ef42c23fdb81fac49c3f1dffb1cca38dcb32cec",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "0fb69ef2554a7dec25bbea258ef42c23fdb81fac49c3f1dffb1cca38dcb32cec"
+        }
+      ],
+      "valid": true
+    },
+    {
+      "id": "accessible-overlays-command-palette",
+      "name": "accessible-overlays-command-palette",
+      "description": "Gère les overlays et palettes de commandes (modales, cmdk, Base UI) avec clic backdrop, touche Escape, piège de focus, retour du focus et attribut inert sur l'arrière-plan. À utiliser pour tout dialogue, tiroir, popover ou command palette.",
+      "version": "1.0.0",
+      "category": "components",
+      "tags": [
+        "overlay",
+        "modale",
+        "command palette",
+        "cmdk",
+        "focus trap",
+        "escape",
+        "inert",
+        "backdrop",
+        "accessibilite"
+      ],
+      "triggers": [
+        "modale accessible",
+        "command palette",
+        "cmdk",
+        "focus trap",
+        "escape",
+        "clic backdrop",
+        "inert",
+        "overlay",
+        "tiroir"
+      ],
+      "modes": [
+        "design",
+        "ai-edit",
+        "edit",
+        "test"
+      ],
+      "frameworks": [],
+      "agents": [
+        "opencode",
+        "claude-code",
+        "codex",
+        "deepseek",
+        "generic"
+      ],
+      "path": ".agents/skills/accessible-overlays-command-palette/SKILL.md",
+      "dir": ".agents/skills/accessible-overlays-command-palette",
+      "sha256": "939ffec4b4b3e16cf07631e1ecd7dfbe51bac01e8e8c4015fbcd5196c86e918c",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "939ffec4b4b3e16cf07631e1ecd7dfbe51bac01e8e8c4015fbcd5196c86e918c"
+        }
+      ],
+      "valid": true
+    },
+    {
+      "id": "advanced-effects-webgl",
+      "name": "advanced-effects-webgl",
+      "description": "Encadre les effets avancés (shaders, scènes Three.js/WebGL, parallaxes multicouches) pour les limiter aux expériences expressives justifiées, avec un budget GPU maîtrisé et des replis tactile et clavier. À utiliser avant d'intégrer un effet 3D ou WebGL.",
+      "version": "1.0.0",
+      "category": "animation",
+      "tags": [
+        "webgl",
+        "three.js",
+        "shaders",
+        "3d",
+        "parallaxe",
+        "overdrive",
+        "gpu",
+        "performance",
+        "fallback"
+      ],
+      "triggers": [
+        "three.js",
+        "webgl",
+        "shader",
+        "effet 3d",
+        "parallaxe",
+        "scène 3d",
+        "effet avancé",
+        "overdrive"
+      ],
+      "modes": [
+        "design",
+        "ai-edit",
+        "debug"
+      ],
+      "frameworks": [],
+      "agents": [
+        "opencode",
+        "claude-code",
+        "codex",
+        "deepseek",
+        "generic"
+      ],
+      "path": ".agents/skills/advanced-effects-webgl/SKILL.md",
+      "dir": ".agents/skills/advanced-effects-webgl",
+      "sha256": "dcc4da9930887b04ad98e11814105953a8c742f1a57705bbcc15c14e3e8536f8",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "dcc4da9930887b04ad98e11814105953a8c742f1a57705bbcc15c14e3e8536f8"
+        }
+      ],
+      "valid": true
+    },
+    {
+      "id": "agentic-design-governance",
+      "name": "agentic-design-governance",
+      "description": "Documente chaque composant avec des métadonnées lisibles par machine (props, variantes, états, usages, anti-patterns) pour éviter que les agents réinventent l'UI. Inspiré d'agentic-design-systems et ai-component-metadata.",
+      "version": "1.0.0",
+      "category": "design-system",
+      "tags": [
+        "gouvernance",
+        "metadata",
+        "composants",
+        "props",
+        "variantes",
+        "etats",
+        "anti-patterns",
+        "agents",
+        "design system"
+      ],
+      "triggers": [
+        "documenter un composant",
+        "métadonnées composant",
+        "éviter de recréer un composant",
+        "gouvernance design",
+        "catalogue composants",
+        "ai-component-metadata"
+      ],
+      "modes": [
+        "design",
+        "ai-edit",
+        "inspect"
+      ],
+      "frameworks": [],
+      "agents": [
+        "opencode",
+        "claude-code",
+        "codex",
+        "deepseek",
+        "generic"
+      ],
+      "path": ".agents/skills/agentic-design-governance/SKILL.md",
+      "dir": ".agents/skills/agentic-design-governance",
+      "sha256": "19d978c8d5a059febb30b2202cc447c84b5b967327adf132869e414282bf981b",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "19d978c8d5a059febb30b2202cc447c84b5b967327adf132869e414282bf981b"
+        }
+      ],
+      "valid": true
+    },
+    {
+      "id": "animate-curves-frequency",
+      "name": "animate-curves-frequency",
+      "description": "Choisit la courbe d'accélération et la durée d'une animation selon la fréquence d'interaction, autorise l'interruption en cours de route et audite le résultat. Inspiré du workflow emilkowalski/skills animate et review-animations.",
+      "version": "1.0.0",
+      "category": "animation",
+      "tags": [
+        "animate",
+        "easing",
+        "courbe",
+        "duree",
+        "frequence",
+        "interruption",
+        "micro-interaction",
+        "review animations"
+      ],
+      "triggers": [
+        "quelle durée animation",
+        "easing",
+        "courbe d'accélération",
+        "animation trop lente",
+        "animate",
+        "review animations"
+      ],
+      "modes": [
+        "design",
+        "ai-edit",
+        "inspect"
+      ],
+      "frameworks": [],
+      "agents": [
+        "opencode",
+        "claude-code",
+        "codex",
+        "deepseek",
+        "generic"
+      ],
+      "path": ".agents/skills/animate-curves-frequency/SKILL.md",
+      "dir": ".agents/skills/animate-curves-frequency",
+      "sha256": "23ad53d7d63ee890d57da62e9fa7fb724e539bd674cb509fdb31bb36fd54dbcb",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "23ad53d7d63ee890d57da62e9fa7fb724e539bd674cb509fdb31bb36fd54dbcb"
+        }
+      ],
+      "valid": true
+    },
+    {
+      "id": "aria-dynamic-semantics",
+      "name": "aria-dynamic-semantics",
+      "description": "Applique les rôles et attributs ARIA dynamiques : role dialog/alertdialog avec aria-modal, aria-live pour les toasts, ordre Tab fidèle à l'ordre visuel et roving tabindex pour les barres d'outils. À utiliser pour les composants interactifs dynamiques.",
+      "version": "1.0.0",
+      "category": "accessibility",
+      "tags": [
+        "aria",
+        "role dialog",
+        "alertdialog",
+        "aria-modal",
+        "aria-live",
+        "tabindex",
+        "roving tabindex",
+        "lecteur d'écran",
+        "accessibilite"
+      ],
+      "triggers": [
+        "aria dynamique",
+        "role dialog",
+        "aria-live",
+        "toast accessible",
+        "ordre tab",
+        "roving tabindex",
+        "barre d'outils clavier",
+        "lecteur d'écran"
+      ],
+      "modes": [
+        "design",
+        "inspect",
+        "test",
+        "ai-edit"
+      ],
+      "frameworks": [],
+      "agents": [
+        "opencode",
+        "claude-code",
+        "codex",
+        "deepseek",
+        "generic"
+      ],
+      "path": ".agents/skills/aria-dynamic-semantics/SKILL.md",
+      "dir": ".agents/skills/aria-dynamic-semantics",
+      "sha256": "a4c7b35c7cb8bec734a2e7b577255fbe17d683adbc0ffe1fa4c3564135fe7838",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "a4c7b35c7cb8bec734a2e7b577255fbe17d683adbc0ffe1fa4c3564135fe7838"
+        }
+      ],
+      "valid": true
+    },
+    {
+      "id": "calibrated-spring-physics",
+      "name": "calibrated-spring-physics",
+      "description": "Calibre la physique de ressort (stiffness et damping) pour des réactions sèches et précises sans rebond, et proscrit les easings bounce ou elastic datés dans les interfaces métier. À utiliser pour régler une animation Motion ou CSS.",
+      "version": "1.0.0",
+      "category": "animation",
+      "tags": [
+        "spring",
+        "ressort",
+        "stiffness",
+        "damping",
+        "bounce",
+        "elastic",
+        "motion",
+        "physique",
+        "ui metier"
+      ],
+      "triggers": [
+        "animation ressort",
+        "spring",
+        "stiffness",
+        "damping",
+        "rebond",
+        "bounce",
+        "elastic",
+        "réglage animation"
+      ],
+      "modes": [
+        "design",
+        "ai-edit",
+        "inspect"
+      ],
+      "frameworks": [],
+      "agents": [
+        "opencode",
+        "claude-code",
+        "codex",
+        "deepseek",
+        "generic"
+      ],
+      "path": ".agents/skills/calibrated-spring-physics/SKILL.md",
+      "dir": ".agents/skills/calibrated-spring-physics",
+      "sha256": "09acce2ba46fc534f6667bca5ee516be41767318d91764e732f03ade85c5172c",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "09acce2ba46fc534f6667bca5ee516be41767318d91764e732f03ade85c5172c"
+        }
+      ],
+      "valid": true
+    },
+    {
+      "id": "chart-selection-grammar",
+      "name": "chart-selection-grammar",
+      "description": "Choisit le type de graphique adapté à l'intention de comparaison : barres pour les catégories, courbes pour les tendances, donuts limités à 3–5 segments, nuages de points pour les anomalies et tableaux pour les valeurs exactes. À utiliser pour concevoir ou corriger une visualisation.",
+      "version": "1.0.0",
+      "category": "dataviz",
+      "tags": [
+        "graphique",
+        "dataviz",
+        "barres",
+        "courbes",
+        "donut",
+        "nuage de points",
+        "tableau",
+        "comparaison",
+        "visualisation"
+      ],
+      "triggers": [
+        "quel graphique choisir",
+        "choisir un chart",
+        "barres ou courbes",
+        "donut",
+        "nuage de points",
+        "visualisation de données"
+      ],
+      "modes": [
+        "design",
+        "ai-edit",
+        "inspect"
+      ],
+      "frameworks": [],
+      "agents": [
+        "opencode",
+        "claude-code",
+        "codex",
+        "deepseek",
+        "generic"
+      ],
+      "path": ".agents/skills/chart-selection-grammar/SKILL.md",
+      "dir": ".agents/skills/chart-selection-grammar",
+      "sha256": "19007cc6622fdc1ea4cdd587c3b97b61e7206072fbea52f8cfd378c5770b31b5",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "19007cc6622fdc1ea4cdd587c3b97b61e7206072fbea52f8cfd378c5770b31b5"
+        }
+      ],
+      "valid": true
+    },
+    {
+      "id": "clarify-onboarding-ux-writing",
+      "name": "clarify-onboarding-ux-writing",
+      "description": "Rédige l'interface du point de vue de l'utilisateur final (zéro jargon de prompt), soigne les états vides, le premier lancement et les messages de récupération d'erreur. À utiliser pour tout texte d'interface, onboarding ou erreur.",
+      "version": "1.0.0",
+      "category": "ux-writing",
+      "tags": [
+        "ux writing",
+        "clarte",
+        "onboarding",
+        "etat vide",
+        "message d'erreur",
+        "jargon",
+        "microcopy",
+        "premiers pas"
+      ],
+      "triggers": [
+        "texte de l'interface",
+        "message d'erreur",
+        "état vide",
+        "onboarding",
+        "microcopy",
+        "UX writing",
+        "clair et concis",
+        "jargon"
+      ],
+      "modes": [
+        "design",
+        "ai-edit",
+        "inspect"
+      ],
+      "frameworks": [],
+      "agents": [
+        "opencode",
+        "claude-code",
+        "codex",
+        "deepseek",
+        "generic"
+      ],
+      "path": ".agents/skills/clarify-onboarding-ux-writing/SKILL.md",
+      "dir": ".agents/skills/clarify-onboarding-ux-writing",
+      "sha256": "82049a04e11a2e6afa28e0cb8cdc92d3c3ba2dea39065edb1b5af7b4cf0f0e08",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "82049a04e11a2e6afa28e0cb8cdc92d3c3ba2dea39065edb1b5af7b4cf0f0e08"
+        }
+      ],
+      "valid": true
+    },
+    {
+      "id": "colorize-chromatic",
+      "name": "colorize-chromatic",
+      "description": "Maîtrise chromatique : rester neutre par défaut, réserver la couleur au sens (alerte, cible, action), teinter les noirs et gris plutôt que d'utiliser du noir pur et proscrire le texte gris sur fond coloré. À utiliser pour définir ou corriger une palette.",
+      "version": "1.0.0",
+      "category": "design",
+      "tags": [
+        "couleur",
+        "palette",
+        "contraste",
+        "neutres",
+        "noir pur",
+        "accents",
+        "semantique",
+        "colorize",
+        "theme clair sombre"
+      ],
+      "triggers": [
+        "palette de couleurs",
+        "trop de couleurs",
+        "contraste",
+        "noir pur",
+        "couleurs sémantiques",
+        "thème clair sombre",
+        "colorize"
+      ],
+      "modes": [
+        "design",
+        "ai-edit",
+        "inspect"
+      ],
+      "frameworks": [],
+      "agents": [
+        "opencode",
+        "claude-code",
+        "codex",
+        "deepseek",
+        "generic"
+      ],
+      "path": ".agents/skills/colorize-chromatic/SKILL.md",
+      "dir": ".agents/skills/colorize-chromatic",
+      "sha256": "495f66c57af4a53554c39208c4119990cd317e97be1f5d52b2f942484c1ff496",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "495f66c57af4a53554c39208c4119990cd317e97be1f5d52b2f942484c1ff496"
+        }
+      ],
+      "valid": true
+    },
+    {
+      "id": "complete-state-model",
+      "name": "complete-state-model",
+      "description": "Implémente tous les états d'un composant ou d'une vue : succès, succès partiel, donnée obsolète, hors-ligne, retry, erreur de validation/permission/serveur, hover, focus, active, selected, disabled, busy et annulation/récupération des actions destructrices. À utiliser avant de considérer une UI terminée.",
+      "version": "1.0.0",
+      "category": "ux",
+      "tags": [
+        "etats",
+        "state model",
+        "harden",
+        "chargement",
+        "erreur",
+        "hors ligne",
+        "stale",
+        "retry",
+        "busy",
+        "disabled",
+        "confirmation"
+      ],
+      "triggers": [
+        "tous les états",
+        "état de chargement",
+        "état d'erreur",
+        "hors ligne",
+        "stale",
+        "retry",
+        "état vide",
+        "harden ui",
+        "annulation"
+      ],
+      "modes": [
+        "design",
+        "ai-edit",
+        "inspect",
+        "test"
+      ],
+      "frameworks": [],
+      "agents": [
+        "opencode",
+        "claude-code",
+        "codex",
+        "deepseek",
+        "generic"
+      ],
+      "path": ".agents/skills/complete-state-model/SKILL.md",
+      "dir": ".agents/skills/complete-state-model",
+      "sha256": "4a562b4270058aba734c977fd7a0ccbd5a600b0a798636874a1ed152eb406ae5",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "4a562b4270058aba734c977fd7a0ccbd5a600b0a798636874a1ed152eb406ae5"
+        }
+      ],
+      "valid": true
+    },
+    {
+      "id": "css-linear-spring-approximation",
+      "name": "css-linear-spring-approximation",
+      "description": "Génère des courbes CSS linear() pour approximer un ressort ou une animation M3 Expressive sans runtime JavaScript sur les composants simples. À utiliser quand un effet spring est voulu en CSS pur.",
+      "version": "1.0.0",
+      "category": "animation",
+      "tags": [
+        "linear()",
+        "css",
+        "spring",
+        "approximation",
+        "m3 expressive",
+        "courbe",
+        "sans javascript",
+        "easing"
+      ],
+      "triggers": [
+        "spring en css",
+        "linear()",
+        "courbe linear",
+        "approximation ressort",
+        "m3 expressive",
+        "easing css"
+      ],
+      "modes": [
+        "design",
+        "ai-edit",
+        "edit"
+      ],
+      "frameworks": [],
+      "agents": [
+        "opencode",
+        "claude-code",
+        "codex",
+        "deepseek",
+        "generic"
+      ],
+      "path": ".agents/skills/css-linear-spring-approximation/SKILL.md",
+      "dir": ".agents/skills/css-linear-spring-approximation",
+      "sha256": "f9c5049b9d015f0b7b585c031931921e3caa0d62042fa500a53d06cb652a2b34",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "f9c5049b9d015f0b7b585c031931921e3caa0d62042fa500a53d06cb652a2b34"
+        }
+      ],
+      "valid": true
+    },
+    {
+      "id": "css-scroll-driven-animations",
+      "name": "css-scroll-driven-animations",
+      "description": "Déporte les animations liées au scroll hors du thread principal avec CSS animation-timeline, scroll() et view(). À utiliser pour les effets de progression, apparition au scroll ou parallaxe légère sans JavaScript.",
+      "version": "1.0.0",
+      "category": "animation",
+      "tags": [
+        "scroll driven",
+        "animation-timeline",
+        "scroll()",
+        "view()",
+        "css",
+        "progression",
+        "parallaxe",
+        "sans javascript"
+      ],
+      "triggers": [
+        "animation au scroll",
+        "scroll timeline",
+        "animation-timeline",
+        "view timeline",
+        "progression scroll",
+        "parallaxe css"
+      ],
+      "modes": [
+        "design",
+        "ai-edit",
+        "edit"
+      ],
+      "frameworks": [],
+      "agents": [
+        "opencode",
+        "claude-code",
+        "codex",
+        "deepseek",
+        "generic"
+      ],
+      "path": ".agents/skills/css-scroll-driven-animations/SKILL.md",
+      "dir": ".agents/skills/css-scroll-driven-animations",
+      "sha256": "def2758dc2b5acedc9a8f493e8032f190a4f1d5e2725d30e121ac12cd0e5a027",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "def2758dc2b5acedc9a8f493e8032f190a4f1d5e2725d30e121ac12cd0e5a027"
+        }
+      ],
+      "valid": true
+    },
+    {
+      "id": "dashboard-typology",
+      "name": "dashboard-typology",
+      "description": "Qualifie un tableau de bord avant tout code (opérationnel, analytique, stratégique ou tactique) et aligne la profondeur d'information sur le persona (dirigeant, analyste, opérateur). À utiliser pour concevoir ou auditer un dashboard orienté décision.",
+      "version": "1.0.0",
+      "category": "dashboard",
+      "tags": [
+        "dashboard",
+        "kpi",
+        "typologie",
+        "persona",
+        "analytique",
+        "strategique",
+        "tactique",
+        "decisionnel"
+      ],
+      "triggers": [
+        "type de dashboard",
+        "conçois un dashboard",
+        "tableau de bord",
+        "kpi",
+        "persona dirigeant analyste operateur"
+      ],
+      "modes": [
+        "design",
+        "ai-edit",
+        "inspect"
+      ],
+      "frameworks": [],
+      "agents": [
+        "opencode",
+        "claude-code",
+        "codex",
+        "deepseek",
+        "generic"
+      ],
+      "path": ".agents/skills/dashboard-typology/SKILL.md",
+      "dir": ".agents/skills/dashboard-typology",
+      "sha256": "ce18a0512bc71e8d4ab6e48bb321fe6decd506d8aaa0f8b537c4b4bdd50d7557",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "ce18a0512bc71e8d4ab6e48bb321fe6decd506d8aaa0f8b537c4b4bdd50d7557"
+        }
+      ],
+      "valid": true
+    },
+    {
+      "id": "design-audit",
+      "name": "design-audit",
+      "description": "Analyse la qualité visuelle et la cohérence d'une interface (hiérarchie, espacement, typographie, couleurs, contraste, alignement, états interactifs) et propose des améliorations ciblées sans changer les fonctionnalités métier. À utiliser pour une demande d'audit design, de refonte visuelle ou d'amélioration graphique.",
+      "version": "1.0.0",
+      "category": "design",
+      "tags": [
+        "design",
+        "ui",
+        "ux",
+        "audit",
+        "visuel",
+        "cohérence",
+        "typographie",
+        "couleur",
+        "espacement",
+        "hiérarchie"
+      ],
+      "triggers": [
+        "améliore le design",
+        "audit visuel",
+        "cohérence graphique",
+        "ui ux",
+        "refonte visuelle",
+        "design audit",
+        "est-ce beau"
+      ],
+      "modes": [
+        "design",
+        "compare",
+        "ai-edit"
+      ],
+      "frameworks": [],
+      "agents": [
+        "opencode",
+        "claude-code",
+        "codex",
+        "deepseek",
+        "generic"
+      ],
+      "path": ".agents/skills/design-audit/SKILL.md",
+      "dir": ".agents/skills/design-audit",
+      "sha256": "41a10974ebbe97c4281a2445e3508109d0c086cdf27810a56431cab1781f15c6",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "41a10974ebbe97c4281a2445e3508109d0c086cdf27810a56431cab1781f15c6"
+        }
+      ],
+      "valid": true
+    },
+    {
+      "id": "design-product-docs",
+      "name": "design-product-docs",
+      "description": "Génère et maintient DESIGN.md et PRODUCT.md portables (format Google Stitch) précisant la voie brand ou product, les anti-références, la voix et les tokens actifs. À utiliser pour documenter le système visuel d'un dépôt.",
+      "version": "1.0.0",
+      "category": "design-system",
+      "tags": [
+        "DESIGN.md",
+        "PRODUCT.md",
+        "documentation",
+        "google stitch",
+        "brand",
+        "product",
+        "anti references",
+        "voix",
+        "tokens"
+      ],
+      "triggers": [
+        "documenter le design system",
+        "DESIGN.md",
+        "PRODUCT.md",
+        "direction brand ou product",
+        "anti-références",
+        "voix produit",
+        "documentation ui"
+      ],
+      "modes": [
+        "design",
+        "ai-edit",
+        "inspect"
+      ],
+      "frameworks": [],
+      "agents": [
+        "opencode",
+        "claude-code",
+        "codex",
+        "deepseek",
+        "generic"
+      ],
+      "path": ".agents/skills/design-product-docs/SKILL.md",
+      "dir": ".agents/skills/design-product-docs",
+      "sha256": "5884ec05ef410e0837cf72ceab5896b8b53ff5de304dbf409b52584a56319686",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "5884ec05ef410e0837cf72ceab5896b8b53ff5de304dbf409b52584a56319686"
+        }
+      ],
+      "valid": true
+    },
+    {
+      "id": "deterministic-audit-ci",
+      "name": "deterministic-audit-ci",
+      "description": "Exécute un audit déterministe sans LLM en intégration continue (ex. npx impeccable detect src/) pour bloquer contrastes faibles, hiérarchies plates, side tabs et empilements d'icônes génériques avant fusion. À utiliser pour mettre en place ou lancer un gate qualité UI.",
+      "version": "1.0.0",
+      "category": "qa",
+      "tags": [
+        "audit",
+        "ci",
+        "gate",
+        "detect",
+        "impeccable",
+        "lint ui",
+        "non-regression",
+        "contraste",
+        "hierarchie",
+        "automatisation"
+      ],
+      "triggers": [
+        "audit ci",
+        "gate qualité ui",
+        "impeccable detect",
+        "bloquer avant merge",
+        "lint design",
+        "vérification automatique ui"
+      ],
+      "modes": [
+        "test",
+        "inspect"
+      ],
+      "frameworks": [],
+      "agents": [
+        "opencode",
+        "claude-code",
+        "codex",
+        "deepseek",
+        "generic"
+      ],
+      "path": ".agents/skills/deterministic-audit-ci/SKILL.md",
+      "dir": ".agents/skills/deterministic-audit-ci",
+      "sha256": "df9f733e426f03f695e0a56220b394e848c9c6f5c3e481ac116f2111beb7de0a",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "df9f733e426f03f695e0a56220b394e848c9c6f5c3e481ac116f2111beb7de0a"
+        }
+      ],
+      "valid": true
+    },
+    {
+      "id": "distill-layout-anti-cards",
+      "name": "distill-layout-anti-cards",
+      "description": "Lutte contre la « card soup » : retire bordures et fonds superflus quand l'espace blanc suffit, et interdit l'imbrication de cartes sans justification sémantique. À utiliser pour nettoyer la structure visuelle d'un dashboard ou d'une page.",
+      "version": "1.0.0",
+      "category": "design",
+      "tags": [
+        "layout",
+        "distill",
+        "card soup",
+        "cartes imbriquees",
+        "espace blanc",
+        "bordures",
+        "hierarchie",
+        "nettoyage"
+      ],
+      "triggers": [
+        "trop de cartes",
+        "card soup",
+        "cartes imbriquées",
+        "nettoyer le layout",
+        "espace blanc",
+        "bordures inutiles",
+        "simplifier l'interface"
+      ],
+      "modes": [
+        "design",
+        "ai-edit",
+        "inspect"
+      ],
+      "frameworks": [],
+      "agents": [
+        "opencode",
+        "claude-code",
+        "codex",
+        "deepseek",
+        "generic"
+      ],
+      "path": ".agents/skills/distill-layout-anti-cards/SKILL.md",
+      "dir": ".agents/skills/distill-layout-anti-cards",
+      "sha256": "45e156bd7fe7edbd62817dabd197c0826f85ebb1e86be8e016bcdd97a971c8c5",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "45e156bd7fe7edbd62817dabd197c0826f85ebb1e86be8e016bcdd97a971c8c5"
+        }
+      ],
+      "valid": true
+    },
+    {
+      "id": "distinctive-editorial-frontend",
+      "name": "distinctive-editorial-frontend",
+      "description": "Compose des mises en page éditoriales à forte personnalité (grilles CSS, typographie expressive, arrière-plans superposés, prototypes animés) pour se démarquer des layouts génériques. Inspiré de distinctive-frontend et huashu-design.",
+      "version": "1.0.0",
+      "category": "design",
+      "tags": [
+        "editorial",
+        "grille css",
+        "typographie expressive",
+        "mise en page",
+        "personnalite",
+        "prototype anime",
+        "distinctive",
+        "huashu"
+      ],
+      "triggers": [
+        "mise en page éditoriale",
+        "design distinctif",
+        "grille originale",
+        "typographie expressive",
+        "page marquante",
+        "huashu"
+      ],
+      "modes": [
+        "design",
+        "ai-edit",
+        "inspect"
+      ],
+      "frameworks": [],
+      "agents": [
+        "opencode",
+        "claude-code",
+        "codex",
+        "deepseek",
+        "generic"
+      ],
+      "path": ".agents/skills/distinctive-editorial-frontend/SKILL.md",
+      "dir": ".agents/skills/distinctive-editorial-frontend",
+      "sha256": "60c39375796d18de1f87011403a1c0bacf2155b70e0980284113c806b95aec11",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "60c39375796d18de1f87011403a1c0bacf2155b70e0980284113c806b95aec11"
+        }
+      ],
+      "valid": true
+    },
+    {
+      "id": "dtcg-tokens",
+      "name": "dtcg-tokens",
+      "description": "Structure les tokens de design en JSON W3C DTCG 2025.10 avec $value, $type, $description et alias {palette.x.y}. À utiliser pour créer ou migrer un fichier de tokens portable entre outils et agents.",
+      "version": "1.0.0",
+      "category": "design-system",
+      "tags": [
+        "dtcg",
+        "tokens",
+        "json",
+        "$value",
+        "$type",
+        "alias",
+        "design tokens",
+        "standard",
+        "w3c"
+      ],
+      "triggers": [
+        "tokens DTCG",
+        "fichier .tokens.json",
+        "design tokens",
+        "$value",
+        "$type",
+        "alias de tokens",
+        "migrer des tokens"
+      ],
+      "modes": [
+        "design",
+        "ai-edit",
+        "edit"
+      ],
+      "frameworks": [],
+      "agents": [
+        "opencode",
+        "claude-code",
+        "codex",
+        "deepseek",
+        "generic"
+      ],
+      "path": ".agents/skills/dtcg-tokens/SKILL.md",
+      "dir": ".agents/skills/dtcg-tokens",
+      "sha256": "4c2ea2de0cd3e71445b5e74c4533050a0e1fd49a0bd88b1078121e4d20425dc1",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "4c2ea2de0cd3e71445b5e74c4533050a0e1fd49a0bd88b1078121e4d20425dc1"
+        }
+      ],
+      "valid": true
+    },
+    {
+      "id": "echarts-high-volume-viz",
+      "name": "echarts-high-volume-viz",
+      "description": "Utilise Apache ECharts (Canvas/WebGL, chargement progressif) pour les visualisations à forte volumétrie, cartes géographiques, Sankey, sunburst et heatmaps. À utiliser au-delà de quelques milliers de points ou pour des types de graphiques avancés.",
+      "version": "1.0.0",
+      "category": "dataviz",
+      "tags": [
+        "echarts",
+        "high volume",
+        "canvas",
+        "webgl",
+        "geographique",
+        "sankey",
+        "sunburst",
+        "heatmap",
+        "performance"
+      ],
+      "triggers": [
+        "beaucoup de points",
+        "echarts",
+        "carte géographique",
+        "sankey",
+        "sunburst",
+        "heatmap",
+        "graphique volumineux",
+        "canvas"
+      ],
+      "modes": [
+        "design",
+        "ai-edit",
+        "edit",
+        "debug"
+      ],
+      "frameworks": [],
+      "agents": [
+        "opencode",
+        "claude-code",
+        "codex",
+        "deepseek",
+        "generic"
+      ],
+      "path": ".agents/skills/echarts-high-volume-viz/SKILL.md",
+      "dir": ".agents/skills/echarts-high-volume-viz",
+      "sha256": "8260e3e07e52df376ed0f90314126067d306110da89a053db70f31c911a5bf12",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "8260e3e07e52df376ed0f90314126067d306110da89a053db70f31c911a5bf12"
+        }
+      ],
+      "valid": true
+    },
+    {
+      "id": "figma-fidelity-implementation",
+      "name": "figma-fidelity-implementation",
+      "description": "Convertit une maquette Figma ou une image en interface en réutilisant strictement les composants et tokens existants avant d'en créer de nouveaux. À utiliser pour implémenter une maquette avec fidélité sans dette de design.",
+      "version": "1.0.0",
+      "category": "design",
+      "tags": [
+        "figma",
+        "maquette",
+        "image",
+        "fidelite",
+        "implementation",
+        "tokens",
+        "composants",
+        "design system",
+        "build-design"
+      ],
+      "triggers": [
+        "implémenter une maquette",
+        "maquette figma",
+        "convertir une image en ui",
+        "fidélité au design",
+        "build-design",
+        "figma implement"
+      ],
+      "modes": [
+        "design",
+        "ai-edit",
+        "edit",
+        "inspect"
+      ],
+      "frameworks": [],
+      "agents": [
+        "opencode",
+        "claude-code",
+        "codex",
+        "deepseek",
+        "generic"
+      ],
+      "path": ".agents/skills/figma-fidelity-implementation/SKILL.md",
+      "dir": ".agents/skills/figma-fidelity-implementation",
+      "sha256": "ef9bf8df828aa662b28a8f622473bb69cf829c3a7eb301e785741511ef79b87a",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "ef9bf8df828aa662b28a8f622473bb69cf829c3a7eb301e785741511ef79b87a"
+        }
+      ],
+      "valid": true
+    },
+    {
+      "id": "five-second-fz-scan",
+      "name": "five-second-fz-scan",
+      "description": "Applique le test des 5 secondes et la lecture en F/Z aux tableaux de bord : indicateur critique en haut à gauche, vue principale limitée à 3–7 KPI et statut global compréhensible immédiatement. À utiliser pour auditer la hiérarchie visuelle d'un dashboard.",
+      "version": "1.0.0",
+      "category": "dashboard",
+      "tags": [
+        "dashboard",
+        "lecture",
+        "fz",
+        "5 secondes",
+        "hierarchie",
+        "kpi",
+        "priorisation",
+        "audit"
+      ],
+      "triggers": [
+        "test des 5 secondes",
+        "lecture en F",
+        "lecture en Z",
+        "hiérarchie visuelle",
+        "indicateur critique",
+        "dashboard illisible"
+      ],
+      "modes": [
+        "design",
+        "inspect",
+        "compare"
+      ],
+      "frameworks": [],
+      "agents": [
+        "opencode",
+        "claude-code",
+        "codex",
+        "deepseek",
+        "generic"
+      ],
+      "path": ".agents/skills/five-second-fz-scan/SKILL.md",
+      "dir": ".agents/skills/five-second-fz-scan",
+      "sha256": "e806f4c6197c12ad391944853ad1d6c4a88ff5c645c037ba9683b025ed5b7af0",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "e806f4c6197c12ad391944853ad1d6c4a88ff5c645c037ba9683b025ed5b7af0"
+        }
+      ],
+      "valid": true
+    },
+    {
+      "id": "flutter-inspector",
+      "name": "flutter-inspector",
+      "description": "Inspecte les widgets d'une application Flutter via Flutter Inspector et le Dart VM Service (et non le DOM), identifie le widget et le fichier Dart responsables, et modifie le code Flutter de façon ciblée. À utiliser pour toute interface Flutter native.",
+      "version": "1.0.0",
+      "category": "flutter",
+      "tags": [
+        "flutter",
+        "widget",
+        "dart",
+        "vm service",
+        "inspecteur",
+        "devtools",
+        "mobile",
+        "natif"
+      ],
+      "triggers": [
+        "widget flutter",
+        "inspecteur flutter",
+        "dart vm service",
+        "application flutter",
+        "écran flutter",
+        "flutter inspector"
+      ],
+      "modes": [
+        "flutter",
+        "inspect",
+        "ai-edit",
+        "debug"
+      ],
+      "frameworks": [],
+      "agents": [
+        "opencode",
+        "claude-code",
+        "codex",
+        "deepseek",
+        "generic"
+      ],
+      "path": ".agents/skills/flutter-inspector/SKILL.md",
+      "dir": ".agents/skills/flutter-inspector",
+      "sha256": "9d65de5a5bd78b93e30f6ec8b1f06bdc6d0c90cec2bb895f7ffe65d0c5a15546",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "9d65de5a5bd78b93e30f6ec8b1f06bdc6d0c90cec2bb895f7ffe65d0c5a15546"
+        }
+      ],
+      "valid": true
+    },
+    {
+      "id": "frontend-design",
+      "name": "frontend-design",
+      "description": "Base de direction visuelle en deux passes : plan de design compact (4–6 hex nommés, rôles typographiques, principes) puis code React/Tailwind de production sans clichés génériques. Inspiré du SKILL.md officiel anthropics/skills frontend-design.",
+      "version": "1.0.0",
+      "category": "design",
+      "tags": [
+        "frontend design",
+        "direction visuelle",
+        "anti slop",
+        "typographie",
+        "palette",
+        "react",
+        "tailwind",
+        "plan design"
+      ],
+      "triggers": [
+        "design une interface",
+        "frontend design",
+        "direction artistique",
+        "nouvelle page",
+        "plan de design",
+        "ui générique",
+        "anti slop"
+      ],
+      "modes": [
+        "design",
+        "ai-edit",
+        "inspect"
+      ],
+      "frameworks": [],
+      "agents": [
+        "opencode",
+        "claude-code",
+        "codex",
+        "deepseek",
+        "generic"
+      ],
+      "path": ".agents/skills/frontend-design/SKILL.md",
+      "dir": ".agents/skills/frontend-design",
+      "sha256": "3e438fa4abe29beacbdc6e36a7c64181cd9ade552fbcb598305ec1d1635950d4",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "3e438fa4abe29beacbdc6e36a7c64181cd9ade552fbcb598305ec1d1635950d4"
+        }
+      ],
+      "valid": true
+    },
+    {
+      "id": "git-diff-review",
+      "name": "git-diff-review",
+      "description": "Inspecte les modifications en cours (git diff/status), vérifie qu'elles sont minimales et cohérentes, crée des points de contrôle pour annuler facilement, et présente un résumé avant validation. À utiliser après toute modification ou avant de valider/annuler des changements.",
+      "version": "1.0.0",
+      "category": "git",
+      "tags": [
+        "git",
+        "diff",
+        "revue",
+        "annuler",
+        "checkpoint",
+        "historique",
+        "modification",
+        "sécurité"
+      ],
+      "triggers": [
+        "git diff",
+        "montre les changements",
+        "revue des modifications",
+        "annule",
+        "annuler les changements",
+        "avant après",
+        "checkpoint"
+      ],
+      "modes": [
+        "edit",
+        "ai-edit",
+        "compare",
+        "debug"
+      ],
+      "frameworks": [],
+      "agents": [
+        "opencode",
+        "claude-code",
+        "codex",
+        "deepseek",
+        "generic"
+      ],
+      "path": ".agents/skills/git-diff-review/SKILL.md",
+      "dir": ".agents/skills/git-diff-review",
+      "sha256": "38988591f98c7557bb40112f4c887ff4cffd12fb18ed3ef149bc54af5155f2c4",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "38988591f98c7557bb40112f4c887ff4cffd12fb18ed3ef149bc54af5155f2c4"
+        }
+      ],
+      "valid": true
+    },
+    {
+      "id": "gpu-animation-constraints",
+      "name": "gpu-animation-constraints",
+      "description": "Encadre les animations web pour préserver les performances GPU : privilégier transform et opacity, éviter les recalculs de layout et proscrire le scroll hijacking. À utiliser avant d'ajouter une animation ou pour auditer une animation coûteuse.",
+      "version": "1.0.0",
+      "category": "animation",
+      "tags": [
+        "animation",
+        "performance",
+        "gpu",
+        "transform",
+        "opacity",
+        "layout",
+        "scroll hijacking",
+        "60fps",
+        "thread principal"
+      ],
+      "triggers": [
+        "animation lente",
+        "performance animation",
+        "gpu",
+        "transform opacity",
+        "scroll hijacking",
+        "jank",
+        "60 fps"
+      ],
+      "modes": [
+        "design",
+        "ai-edit",
+        "inspect",
+        "debug"
+      ],
+      "frameworks": [],
+      "agents": [
+        "opencode",
+        "claude-code",
+        "codex",
+        "deepseek",
+        "generic"
+      ],
+      "path": ".agents/skills/gpu-animation-constraints/SKILL.md",
+      "dir": ".agents/skills/gpu-animation-constraints",
+      "sha256": "f26063cab91f77fe577227bb3cae97e8cac7555e7b817dd9ebbc47199dacce78",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "f26063cab91f77fe577227bb3cae97e8cac7555e7b817dd9ebbc47199dacce78"
+        }
+      ],
+      "valid": true
+    },
+    {
+      "id": "graphify-explorer",
+      "name": "graphify-explorer",
+      "description": "Explore l'architecture d'un projet et les dépendances entre fichiers, composants, routes et assets pour évaluer l'impact d'une modification. Utilise Graphify s'il est installé, sinon ripgrep, grep et parcours de fichiers. À utiliser pour comprendre un projet ou trouver les dépendances d'un élément.",
+      "version": "1.0.0",
+      "category": "architecture",
+      "tags": [
+        "graphify",
+        "architecture",
+        "dépendances",
+        "graphe",
+        "impact",
+        "explorer",
+        "projet",
+        "imports",
+        "routes"
+      ],
+      "triggers": [
+        "explore l'architecture",
+        "graphify",
+        "dépendances",
+        "impact d'une modification",
+        "qu'est-ce qui utilise ce composant",
+        "carte du projet"
+      ],
+      "modes": [
+        "inspect",
+        "debug",
+        "ai-edit",
+        "design"
+      ],
+      "frameworks": [],
+      "agents": [
+        "opencode",
+        "claude-code",
+        "codex",
+        "deepseek",
+        "generic"
+      ],
+      "path": ".agents/skills/graphify-explorer/SKILL.md",
+      "dir": ".agents/skills/graphify-explorer",
+      "sha256": "2dcbd8e83d35fb55109e6e8b8ef683e932bf2ef6c1fcbd78e9c3618606db4956",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "2dcbd8e83d35fb55109e6e8b8ef683e932bf2ef6c1fcbd78e9c3618606db4956"
+        }
+      ],
+      "valid": true
+    },
+    {
+      "id": "hallmark-brand-extraction",
+      "name": "hallmark-brand-extraction",
+      "description": "Extrait l'ADN visuel d'une capture d'écran ou d'une URL existante (palette, typographie, rythme, composants, ton) pour auditer, refondre ou diversifier une interface. Inspiré de podo/design-agent-skills hallmark.",
+      "version": "1.0.0",
+      "category": "design",
+      "tags": [
+        "hallmark",
+        "marque",
+        "adn visuel",
+        "extraction",
+        "capture",
+        "url",
+        "refonte",
+        "audit",
+        "identite"
+      ],
+      "triggers": [
+        "extrait le style",
+        "adn visuel",
+        "refonte",
+        "à partir de cette capture",
+        "hallmarque",
+        "identité de marque",
+        "diversifier le design"
+      ],
+      "modes": [
+        "design",
+        "inspect",
+        "compare"
+      ],
+      "frameworks": [],
+      "agents": [
+        "opencode",
+        "claude-code",
+        "codex",
+        "deepseek",
+        "generic"
+      ],
+      "path": ".agents/skills/hallmark-brand-extraction/SKILL.md",
+      "dir": ".agents/skills/hallmark-brand-extraction",
+      "sha256": "b6461d69bc1182d6d231742d04593e57b8e144ef59ffb512bd9efcbb59b2d90e",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "b6461d69bc1182d6d231742d04593e57b8e144ef59ffb512bd9efcbb59b2d90e"
+        }
+      ],
+      "valid": true
+    },
+    {
+      "id": "impeccable-commands",
+      "name": "impeccable-commands",
+      "description": "Pilote une passe de design et de critique avec le pack impeccable (init, craft, audit, polish, bolder, quieter, live) et son détecteur déterministe de 58 à 61 règles. À utiliser pour auditer, polir ou renforcer une interface existante dans un dépôt.",
+      "version": "1.0.0",
+      "category": "design",
+      "tags": [
+        "impeccable",
+        "audit",
+        "polish",
+        "craft",
+        "bolder",
+        "quieter",
+        "live",
+        "detect",
+        "anti slop",
+        "critique",
+        "design"
+      ],
+      "triggers": [
+        "impeccable",
+        "audit design",
+        "polish ui",
+        "bolder",
+        "quieter",
+        "craft",
+        "/impeccable",
+        "détecteur design"
+      ],
+      "modes": [
+        "design",
+        "inspect",
+        "ai-edit",
+        "test"
+      ],
+      "frameworks": [],
+      "agents": [
+        "opencode",
+        "claude-code",
+        "codex",
+        "deepseek",
+        "generic"
+      ],
+      "path": ".agents/skills/impeccable-commands/SKILL.md",
+      "dir": ".agents/skills/impeccable-commands",
+      "sha256": "b3966a386597347de83336cec7d74342e72a0ceb4a4b047a4d5a09e3c2ad5523",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "b3966a386597347de83336cec7d74342e72a0ceb4a4b047a4d5a09e3c2ad5523"
+        }
+      ],
+      "valid": true
+    },
+    {
+      "id": "micro-interactions-delight",
+      "name": "micro-interactions-delight",
+      "description": "Ajoute de la finesse aux états hover, toasts, validations et confirmations uniquement après stabilisation de la mise en page statique. À utiliser pour polir une interface sans masquer les problèmes de structure ou d'accessibilité.",
+      "version": "1.0.0",
+      "category": "animation",
+      "tags": [
+        "micro-interaction",
+        "hover",
+        "toast",
+        "validation",
+        "confirmation",
+        "feedback",
+        "delight",
+        "finition",
+        "ux"
+      ],
+      "triggers": [
+        "micro-interaction",
+        "hover",
+        "toast",
+        "confirmation",
+        "feedback visuel",
+        "rendre l'interface agréable",
+        "finition ui"
+      ],
+      "modes": [
+        "design",
+        "ai-edit",
+        "inspect"
+      ],
+      "frameworks": [],
+      "agents": [
+        "opencode",
+        "claude-code",
+        "codex",
+        "deepseek",
+        "generic"
+      ],
+      "path": ".agents/skills/micro-interactions-delight/SKILL.md",
+      "dir": ".agents/skills/micro-interactions-delight",
+      "sha256": "45f6775812a27f80d263cececcef6cafa60ae6996880cbb1fe7e9327f119a714",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "45f6775812a27f80d263cececcef6cafa60ae6996880cbb1fe7e9327f119a714"
+        }
+      ],
+      "valid": true
+    },
+    {
+      "id": "motion-layout-transitions",
+      "name": "motion-layout-transitions",
+      "description": "Utilise Motion (motion/react, ex-framer-motion) pour les transitions de layout : props layout et layoutId pour les éléments partagés, AnimatePresence avec key obligatoire pour les sorties du DOM. À utiliser pour animer un changement structurel ou une transition entre vues.",
+      "version": "1.0.0",
+      "category": "animation",
+      "tags": [
+        "motion",
+        "framer motion",
+        "layout",
+        "layoutid",
+        "animatepresence",
+        "react",
+        "transition",
+        "elements partages"
+      ],
+      "triggers": [
+        "motion react",
+        "framer motion",
+        "layout animation",
+        "layoutid",
+        "animatepresence",
+        "sortie du dom",
+        "transition de vue react"
+      ],
+      "modes": [
+        "design",
+        "ai-edit",
+        "edit"
+      ],
+      "frameworks": [],
+      "agents": [
+        "opencode",
+        "claude-code",
+        "codex",
+        "deepseek",
+        "generic"
+      ],
+      "path": ".agents/skills/motion-layout-transitions/SKILL.md",
+      "dir": ".agents/skills/motion-layout-transitions",
+      "sha256": "8ee6d56c5943d0abef2484e7e22db7f290d05a1c35e14a8352401f1220d998de",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "8ee6d56c5943d0abef2484e7e22db7f290d05a1c35e14a8352401f1220d998de"
+        }
+      ],
+      "valid": true
+    },
+    {
+      "id": "natural-testing",
+      "name": "natural-testing",
+      "description": "Convertit un scénario utilisateur en langage naturel en test automatisé exécutable (Playwright ou équivalent), l'exécute, et rapporte les résultats avec preuves (captures, logs, étapes). À utiliser pour tester un parcours, vérifier une fonctionnalité ou reproduire un bug.",
+      "version": "1.0.0",
+      "category": "tests",
+      "tags": [
+        "test",
+        "e2e",
+        "playwright",
+        "scénario",
+        "parcours utilisateur",
+        "automatisation",
+        "naturel",
+        "bug"
+      ],
+      "triggers": [
+        "teste le parcours",
+        "écris un test",
+        "vérifie que",
+        "reproduis le bug",
+        "natural testing",
+        "scénario utilisateur"
+      ],
+      "modes": [
+        "test",
+        "debug",
+        "ai-edit"
+      ],
+      "frameworks": [],
+      "agents": [
+        "opencode",
+        "claude-code",
+        "codex",
+        "deepseek",
+        "generic"
+      ],
+      "path": ".agents/skills/natural-testing/SKILL.md",
+      "dir": ".agents/skills/natural-testing",
+      "sha256": "1abc458cd7579f6a4185d6705d910236cb521b5be4ff8605bfb3cc81433ea35c",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "1abc458cd7579f6a4185d6705d910236cb521b5be4ff8605bfb3cc81433ea35c"
+        }
+      ],
+      "valid": true
+    },
+    {
+      "id": "normalize-search-ux",
+      "name": "normalize-search-ux",
+      "description": "Réaligne les espacements, rayons et tailles qui ont dérivé entre sessions et structure l'autocomplétion, les filtres à facettes et l'état zéro résultat. À utiliser pour harmoniser un design system ou concevoir une recherche.",
+      "version": "1.0.0",
+      "category": "ux",
+      "tags": [
+        "normalize",
+        "recherche",
+        "autocompletion",
+        "facettes",
+        "filtres",
+        "zero resultat",
+        "alignement",
+        "tokens",
+        "design system"
+      ],
+      "triggers": [
+        "normaliser les espacements",
+        "dérive design",
+        "recherche",
+        "autocomplete",
+        "filtres à facettes",
+        "aucun résultat",
+        "search ux"
+      ],
+      "modes": [
+        "design",
+        "ai-edit",
+        "inspect"
+      ],
+      "frameworks": [],
+      "agents": [
+        "opencode",
+        "claude-code",
+        "codex",
+        "deepseek",
+        "generic"
+      ],
+      "path": ".agents/skills/normalize-search-ux/SKILL.md",
+      "dir": ".agents/skills/normalize-search-ux",
+      "sha256": "ff1058bdebb30767119dac6f9eebca8d133e98326fc31f8de40fe6a5d0d0b247",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "ff1058bdebb30767119dac6f9eebca8d133e98326fc31f8de40fe6a5d0d0b247"
+        }
+      ],
+      "valid": true
+    },
+    {
+      "id": "number-formatting-context",
+      "name": "number-formatting-context",
+      "description": "Formate et contextualise les nombres d'une interface : cible ou période précédente, arrondi des grands montants, unités, devises, pourcentages et points de pourcentage. À utiliser pour toute métrique ou tableau de bord financier.",
+      "version": "1.0.0",
+      "category": "dashboard",
+      "tags": [
+        "formatage",
+        "nombres",
+        "devise",
+        "pourcentage",
+        "points de pourcentage",
+        "kpi",
+        "arrondi",
+        "unites"
+      ],
+      "triggers": [
+        "formater les nombres",
+        "montants",
+        "devise",
+        "pourcentage",
+        "points de pourcentage",
+        "arrondir",
+        "unités",
+        "kpi sans contexte"
+      ],
+      "modes": [
+        "design",
+        "ai-edit",
+        "inspect"
+      ],
+      "frameworks": [],
+      "agents": [
+        "opencode",
+        "claude-code",
+        "codex",
+        "deepseek",
+        "generic"
+      ],
+      "path": ".agents/skills/number-formatting-context/SKILL.md",
+      "dir": ".agents/skills/number-formatting-context",
+      "sha256": "93b62ca2d77dbaee568c71fdd399669def064284fe33f6bac92cdf470bf3d311",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "93b62ca2d77dbaee568c71fdd399669def064284fe33f6bac92cdf470bf3d311"
+        }
+      ],
+      "valid": true
+    },
+    {
+      "id": "react-best-practices",
+      "name": "react-best-practices",
+      "description": "Applique plus de 40 règles React classées par impact (8 catégories) : éliminer les waterfalls async, réduire le bundle client, paralléliser les requêtes et utiliser l'initialisation paresseuse de useState. Inspiré de vercel-labs/agent-skills react-best-practices.",
+      "version": "1.0.0",
+      "category": "react",
+      "tags": [
+        "react",
+        "performance",
+        "waterfall",
+        "bundle",
+        "usestate",
+        "memo",
+        "suspense",
+        "rendu",
+        "bonnes pratiques",
+        "vercel"
+      ],
+      "triggers": [
+        "performance react",
+        "waterfall async",
+        "bundle js",
+        "useState paresseux",
+        "re-render",
+        "optimisation react",
+        "bonnes pratiques react"
+      ],
+      "modes": [
+        "ai-edit",
+        "debug",
+        "inspect"
+      ],
+      "frameworks": [],
+      "agents": [
+        "opencode",
+        "claude-code",
+        "codex",
+        "deepseek",
+        "generic"
+      ],
+      "path": ".agents/skills/react-best-practices/SKILL.md",
+      "dir": ".agents/skills/react-best-practices",
+      "sha256": "18563e928fdd0104c10b974108b312c8a2a02408e319f78af9f1b8756d12de68",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "18563e928fdd0104c10b974108b312c8a2a02408e319f78af9f1b8756d12de68"
+        }
+      ],
+      "valid": true
+    },
+    {
+      "id": "recharts-tremor-charts",
+      "name": "recharts-tremor-charts",
+      "description": "Implémente des graphiques React standards et des dashboards SaaS avec Recharts, shadcn/ui charts et Tremor, thématisés par variables CSS (--chart-1, etc.). À utiliser pour les visualisations courantes sans contrainte de très haute volumétrie.",
+      "version": "1.0.0",
+      "category": "dataviz",
+      "tags": [
+        "recharts",
+        "tremor",
+        "shadcn",
+        "react",
+        "graphique",
+        "chart",
+        "dashboard",
+        "css variables",
+        "theming"
+      ],
+      "triggers": [
+        "graphique react",
+        "recharts",
+        "tremor",
+        "shadcn chart",
+        "courbe react",
+        "bar chart react",
+        "dashboard saas"
+      ],
+      "modes": [
+        "design",
+        "ai-edit",
+        "edit"
+      ],
+      "frameworks": [],
+      "agents": [
+        "opencode",
+        "claude-code",
+        "codex",
+        "deepseek",
+        "generic"
+      ],
+      "path": ".agents/skills/recharts-tremor-charts/SKILL.md",
+      "dir": ".agents/skills/recharts-tremor-charts",
+      "sha256": "d1e1234c1f24855104913db4e39dbfb991792ef557a78e21f47f1477f47eddcb",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "d1e1234c1f24855104913db4e39dbfb991792ef557a78e21f47f1477f47eddcb"
+        }
+      ],
+      "valid": true
+    },
+    {
+      "id": "reduced-motion-safety",
+      "name": "reduced-motion-safety",
+      "description": "Respecte WCAG 2.2 et la préférence prefers-reduced-motion en enveloppant chaque animation CSS et en utilisant useReducedMotion en React pour fournir une alternative sobre (fondu simple ou état statique). À utiliser avant de livrer toute animation.",
+      "version": "1.0.0",
+      "category": "accessibility",
+      "tags": [
+        "reduced motion",
+        "prefers-reduced-motion",
+        "wcag",
+        "accessibilite",
+        "animation",
+        "vestibulaire",
+        "usereducedmotion"
+      ],
+      "triggers": [
+        "reduced motion",
+        "prefers-reduced-motion",
+        "accessibilité animation",
+        "mouvement réduit",
+        "vertige",
+        "animateur accessibilité"
+      ],
+      "modes": [
+        "design",
+        "ai-edit",
+        "inspect",
+        "test"
+      ],
+      "frameworks": [],
+      "agents": [
+        "opencode",
+        "claude-code",
+        "codex",
+        "deepseek",
+        "generic"
+      ],
+      "path": ".agents/skills/reduced-motion-safety/SKILL.md",
+      "dir": ".agents/skills/reduced-motion-safety",
+      "sha256": "6e1e630158bf7856993411da4f3386e9e4170f240962c9e2bbe391f4b5bf51bd",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "6e1e630158bf7856993411da4f3386e9e4170f240962c9e2bbe391f4b5bf51bd"
+        }
+      ],
+      "valid": true
+    },
+    {
+      "id": "responsive-adaptability",
+      "name": "responsive-adaptability",
+      "description": "Vérifie l'adaptativité et le responsive : largeurs représentatives (< 768 px empilé sans scroll horizontal), zoom texte 200 % sans perte fonctionnelle et remplacement des tooltips hover par du tap ou des libellés visibles sur tactile. À utiliser pour valider ou corriger une interface.",
+      "version": "1.0.0",
+      "category": "accessibility",
+      "tags": [
+        "responsive",
+        "adaptatif",
+        "mobile",
+        "768px",
+        "zoom 200%",
+        "tooltip tactile",
+        "scroll horizontal",
+        "wcag",
+        "adapt"
+      ],
+      "triggers": [
+        "responsive",
+        "mobile",
+        "tablette",
+        "scroll horizontal",
+        "zoom 200 pourcent",
+        "tooltip tactile",
+        "adaptation écran",
+        "media query"
+      ],
+      "modes": [
+        "design",
+        "inspect",
+        "test",
+        "compare"
+      ],
+      "frameworks": [],
+      "agents": [
+        "opencode",
+        "claude-code",
+        "codex",
+        "deepseek",
+        "generic"
+      ],
+      "path": ".agents/skills/responsive-adaptability/SKILL.md",
+      "dir": ".agents/skills/responsive-adaptability",
+      "sha256": "2affeb37ee344e3c878ad42c6c127e0f8ff9d6d825520c9a85ae2d92f4510574",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "2affeb37ee344e3c878ad42c6c127e0f8ff9d6d825520c9a85ae2d92f4510574"
+        }
+      ],
+      "valid": true
+    },
+    {
+      "id": "responsive-studio",
+      "name": "responsive-studio",
+      "description": "Vérifie et corrige le rendu d'une interface sur différentes tailles d'écran (mobile, tablette, ordinateur) : débordements, points de rupture, lisibilité tactile et débordements horizontaux. À utiliser pour tester le responsive ou simuler un appareil.",
+      "version": "1.0.0",
+      "category": "responsive",
+      "tags": [
+        "responsive",
+        "mobile",
+        "tablette",
+        "desktop",
+        "viewport",
+        "breakpoint",
+        "media query",
+        "overflow",
+        "adaptation"
+      ],
+      "triggers": [
+        "responsif",
+        "responsive",
+        "mobile",
+        "tablette",
+        "sur téléphone",
+        "change la taille",
+        "débordement horizontal",
+        "breakpoint",
+        "responsive studio"
+      ],
+      "modes": [
+        "design",
+        "inspect",
+        "test",
+        "compare"
+      ],
+      "frameworks": [],
+      "agents": [
+        "opencode",
+        "claude-code",
+        "codex",
+        "deepseek",
+        "generic"
+      ],
+      "path": ".agents/skills/responsive-studio/SKILL.md",
+      "dir": ".agents/skills/responsive-studio",
+      "sha256": "ea07c789fa502527738004842d685a1221d95c59884d237eb75770551781d837",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "ea07c789fa502527738004842d685a1221d95c59884d237eb75770551781d837"
+        }
+      ],
+      "valid": true
+    },
+    {
+      "id": "session-replay",
+      "name": "session-replay",
+      "description": "Enregistre puis rejoue une session d'interactions utilisateur dans une interface (clics, saisies, navigation, redimensionnement) pour reproduire un bug ou revérifier un parcours. Produit un script reproductible et un rapport. À utiliser pour diagnostiquer un problème intermittent ou documenter un parcours.",
+      "version": "1.0.0",
+      "category": "diagnostic",
+      "tags": [
+        "session",
+        "replay",
+        "rejouer",
+        "enregistrement",
+        "reproduction",
+        "bug",
+        "interactions",
+        "parcours"
+      ],
+      "triggers": [
+        "rejoue la session",
+        "reproduis le parcours",
+        "session replay",
+        "enregistre les interactions",
+        "replay"
+      ],
+      "modes": [
+        "debug",
+        "test",
+        "compare"
+      ],
+      "frameworks": [],
+      "agents": [
+        "opencode",
+        "claude-code",
+        "codex",
+        "deepseek",
+        "generic"
+      ],
+      "path": ".agents/skills/session-replay/SKILL.md",
+      "dir": ".agents/skills/session-replay",
+      "sha256": "bdc56584828b1e1bbc473b11b6fd07d1016cb6b57151ef9756cb84f4578088f5",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "bdc56584828b1e1bbc473b11b6fd07d1016cb6b57151ef9756cb84f4578088f5"
+        }
+      ],
+      "valid": true
+    },
+    {
+      "id": "smart-skill-selector",
+      "name": "smart-skill-selector",
+      "description": "Sélectionne automatiquement les compétences pertinentes parmi les compétences installées du projet en fonction de l'instruction utilisateur, du contexte visuel, du framework et du mode de travail. À utiliser avant d'exécuter une tâche complexe ou lorsqu'il faut mobiliser plusieurs compétences.",
+      "version": "1.0.0",
+      "category": "orchestration",
+      "tags": [
+        "compétences",
+        "skills",
+        "sélection",
+        "orchestration",
+        "routage",
+        "smart skills",
+        "pertinence"
+      ],
+      "triggers": [
+        "quelles compétences utiliser",
+        "sélectionne les compétences",
+        "smart skills",
+        "mobilise les compétences",
+        "route la tâche"
+      ],
+      "modes": [
+        "ai-edit",
+        "design",
+        "test",
+        "debug",
+        "inspect"
+      ],
+      "frameworks": [],
+      "agents": [
+        "opencode",
+        "claude-code",
+        "codex",
+        "deepseek",
+        "generic"
+      ],
+      "path": ".agents/skills/smart-skill-selector/SKILL.md",
+      "dir": ".agents/skills/smart-skill-selector",
+      "sha256": "6d56849beda28c433216170d341e9df816220f1cd9b9d027e82cfaebfb96c005",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "6d56849beda28c433216170d341e9df816220f1cd9b9d027e82cfaebfb96c005"
+        }
+      ],
+      "valid": true
+    },
+    {
+      "id": "source-mapping",
+      "name": "source-mapping",
+      "description": "Identifie les fichiers sources probables responsables d'un élément rendu dans une interface (templates Django, composants React, widgets Flutter) à partir du sélecteur DOM, du HTML, du texte et des styles. À utiliser avant toute modification ciblée pour localiser le code exact à changer.",
+      "version": "1.0.0",
+      "category": "navigation-code",
+      "tags": [
+        "source",
+        "fichier",
+        "mapping",
+        "django",
+        "react",
+        "flutter",
+        "composant",
+        "template",
+        "localiser",
+        "code"
+      ],
+      "triggers": [
+        "fichier source probable",
+        "où est ce composant",
+        "localiser le code",
+        "source mapping",
+        "find source",
+        "quel fichier modifier"
+      ],
+      "modes": [
+        "inspect",
+        "edit",
+        "ai-edit",
+        "debug"
+      ],
+      "frameworks": [],
+      "agents": [
+        "opencode",
+        "claude-code",
+        "codex",
+        "deepseek",
+        "generic"
+      ],
+      "path": ".agents/skills/source-mapping/SKILL.md",
+      "dir": ".agents/skills/source-mapping",
+      "sha256": "a7095911867e096828d733bf592512d66e02b227f7e626828b090ab03e5555f8",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "a7095911867e096828d733bf592512d66e02b227f7e626828b090ab03e5555f8"
+        }
+      ],
+      "valid": true
+    },
+    {
+      "id": "stress-test-state-machine",
+      "name": "stress-test-state-machine",
+      "description": "Rend le composant cible sur une page temporaire pour le soumettre à des scénarios extrêmes (break) et visualise chaque état avec des données simulées (state-machine). Inspiré de jakubkrehel/skills break et state-machine.",
+      "version": "1.0.0",
+      "category": "qa",
+      "tags": [
+        "stress test",
+        "break",
+        "state machine",
+        "page temporaire",
+        "donnees simulees",
+        "cas limites",
+        "qa",
+        "robustesse"
+      ],
+      "triggers": [
+        "stress test",
+        "casser le composant",
+        "cas limites",
+        "state machine",
+        "page temporaire",
+        "données simulées",
+        "robustesse ui"
+      ],
+      "modes": [
+        "test",
+        "debug"
+      ],
+      "frameworks": [],
+      "agents": [
+        "opencode",
+        "claude-code",
+        "codex",
+        "deepseek",
+        "generic"
+      ],
+      "path": ".agents/skills/stress-test-state-machine/SKILL.md",
+      "dir": ".agents/skills/stress-test-state-machine",
+      "sha256": "c575c2856595e52f0b6d15281fae2aad016b4aabf3517b377ef9fba46d8b8d41",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "c575c2856595e52f0b6d15281fae2aad016b4aabf3517b377ef9fba46d8b8d41"
+        }
+      ],
+      "valid": true
+    },
+    {
+      "id": "tailwind-v4-pitfalls",
+      "name": "tailwind-v4-pitfalls",
+      "description": "Évite les pièges Tailwind v4 : neutraliser la palette par défaut avec --color-*: initial, préfixer les espacements pour éviter les collisions --spacing-md/--container-md et configurer tailwind-merge pour les tailles personnalisées. À utiliser en cas de classe inattendue ou de conflit de thème.",
+      "version": "1.0.0",
+      "category": "design-system",
+      "tags": [
+        "tailwind v4",
+        "pieges",
+        "collisions",
+        "--color-*: initial",
+        "spacing",
+        "container",
+        "tailwind-merge",
+        "configuration"
+      ],
+      "triggers": [
+        "tailwind v4 bug",
+        "collision spacing container",
+        "palette par défaut",
+        "--color-*: initial",
+        "tailwind-merge",
+        "max-w-md"
+      ],
+      "modes": [
+        "design",
+        "ai-edit",
+        "edit",
+        "debug"
+      ],
+      "frameworks": [],
+      "agents": [
+        "opencode",
+        "claude-code",
+        "codex",
+        "deepseek",
+        "generic"
+      ],
+      "path": ".agents/skills/tailwind-v4-pitfalls/SKILL.md",
+      "dir": ".agents/skills/tailwind-v4-pitfalls",
+      "sha256": "aaf4a983711815247bebea0e3709d4537e235478bac4c0cce5f377e3775ff266",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "aaf4a983711815247bebea0e3709d4537e235478bac4c0cce5f377e3775ff266"
+        }
+      ],
+      "valid": true
+    },
+    {
+      "id": "tailwind-v4-theme",
+      "name": "tailwind-v4-theme",
+      "description": "Projette les tokens dans Tailwind CSS v4 avec @theme, :root et @theme inline pour les tokens sémantiques thématisés, et interdit les valeurs arbitraires (bg-[#3D5AFE], p-[17px]). À utiliser pour configurer ou corriger un thème Tailwind v4.",
+      "version": "1.0.0",
+      "category": "design-system",
+      "tags": [
+        "tailwind v4",
+        "@theme",
+        "@theme inline",
+        "variables css",
+        "tokens",
+        "theme",
+        "arbitraire",
+        "design system"
+      ],
+      "triggers": [
+        "tailwind v4",
+        "@theme",
+        "configurer le thème",
+        "tokens tailwind",
+        "valeurs arbitraires",
+        "thème clair sombre tailwind"
+      ],
+      "modes": [
+        "design",
+        "ai-edit",
+        "edit"
+      ],
+      "frameworks": [],
+      "agents": [
+        "opencode",
+        "claude-code",
+        "codex",
+        "deepseek",
+        "generic"
+      ],
+      "path": ".agents/skills/tailwind-v4-theme/SKILL.md",
+      "dir": ".agents/skills/tailwind-v4-theme",
+      "sha256": "b73a71fcc642126beb7aed327280c1071d5525159595d58627f0aaaca80647fa",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "b73a71fcc642126beb7aed327280c1071d5525159595d58627f0aaaca80647fa"
+        }
+      ],
+      "valid": true
+    },
+    {
+      "id": "tanstack-table-server",
+      "name": "tanstack-table-server",
+      "description": "Configure TanStack Table v8 pour de gros jeux de données en mode serveur : manualPagination, manualSorting, manualFiltering, getRowId, indexation SQL et synchronisation de l'état dans l'URL. À utiliser pour tout tableau de bord avec tableaux volumineux.",
+      "version": "1.0.0",
+      "category": "dataviz",
+      "tags": [
+        "tanstack table",
+        "tableau",
+        "pagination serveur",
+        "tri",
+        "filtrage",
+        "getrowid",
+        "url",
+        "sql",
+        "react"
+      ],
+      "triggers": [
+        "tableau serveur",
+        "tanstack table",
+        "pagination",
+        "tri serveur",
+        "filtrage serveur",
+        "gros tableau",
+        "données massives"
+      ],
+      "modes": [
+        "design",
+        "ai-edit",
+        "edit",
+        "debug"
+      ],
+      "frameworks": [],
+      "agents": [
+        "opencode",
+        "claude-code",
+        "codex",
+        "deepseek",
+        "generic"
+      ],
+      "path": ".agents/skills/tanstack-table-server/SKILL.md",
+      "dir": ".agents/skills/tanstack-table-server",
+      "sha256": "695f080445045e572608448af6ff5417b8d6e23b5fbf1f9c10530f8b1552b56b",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "695f080445045e572608448af6ff5417b8d6e23b5fbf1f9c10530f8b1552b56b"
+        }
+      ],
+      "valid": true
+    },
+    {
+      "id": "taste-frontend",
+      "name": "taste-frontend",
+      "description": "Réserve la direction artistique forte (design-taste-frontend) aux landing pages, portfolios et sites vitrines, et la déconseille par défaut pour les dashboards data-denses. À utiliser pour un nouveau site marketing à forte identité visuelle.",
+      "version": "1.0.0",
+      "category": "design",
+      "tags": [
+        "taste",
+        "landing page",
+        "portfolio",
+        "vitrine",
+        "marketing",
+        "identite visuelle",
+        "direction artistique",
+        "creatif"
+      ],
+      "triggers": [
+        "landing page",
+        "portfolio",
+        "site vitrine",
+        "identité visuelle forte",
+        "design marquant",
+        "creative direction",
+        "taste skill"
+      ],
+      "modes": [
+        "design",
+        "ai-edit",
+        "inspect"
+      ],
+      "frameworks": [],
+      "agents": [
+        "opencode",
+        "claude-code",
+        "codex",
+        "deepseek",
+        "generic"
+      ],
+      "path": ".agents/skills/taste-frontend/SKILL.md",
+      "dir": ".agents/skills/taste-frontend",
+      "sha256": "4e1a373eb8eba102e0924a75fcc3761b77111be046b4f5fca64e79f3a73bd76d",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "4e1a373eb8eba102e0924a75fcc3761b77111be046b4f5fca64e79f3a73bd76d"
+        }
+      ],
+      "valid": true
+    },
+    {
+      "id": "three-tier-metric-hierarchy",
+      "name": "three-tier-metric-hierarchy",
+      "description": "Organise un dashboard selon la méthode 3-tier metric hierarchy : bandeau KPI de résultat en haut, drivers explicatifs au milieu, diagnostics détaillés et tableaux en bas. À utiliser pour structurer ou réorganiser un dashboard.",
+      "version": "1.0.0",
+      "category": "dashboard",
+      "tags": [
+        "dashboard",
+        "hierarchie",
+        "kpi",
+        "drivers",
+        "diagnostic",
+        "architecture",
+        "3-tier",
+        "metrics"
+      ],
+      "triggers": [
+        "hiérarchie des kpis",
+        "structure du dashboard",
+        "3 niveaux",
+        "bandeau kpi",
+        "drivers",
+        "réorganise le dashboard"
+      ],
+      "modes": [
+        "design",
+        "ai-edit",
+        "inspect"
+      ],
+      "frameworks": [],
+      "agents": [
+        "opencode",
+        "claude-code",
+        "codex",
+        "deepseek",
+        "generic"
+      ],
+      "path": ".agents/skills/three-tier-metric-hierarchy/SKILL.md",
+      "dir": ".agents/skills/three-tier-metric-hierarchy",
+      "sha256": "36f9d93219f5db2fee8ef4a26aaeb71242cfeb1940afc46cd183318691bf4bb7",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "36f9d93219f5db2fee8ef4a26aaeb71242cfeb1940afc46cd183318691bf4bb7"
+        }
+      ],
+      "valid": true
+    },
+    {
+      "id": "token-architecture-oklch",
+      "name": "token-architecture-oklch",
+      "description": "Sépare les tokens en trois couches Primitives → Sémantiques → Composants et définit les couleurs en OKLCH pour conserver la teinte entre thèmes clair et sombre. À utiliser pour architecturer ou corriger un système de tokens.",
+      "version": "1.0.0",
+      "category": "design-system",
+      "tags": [
+        "tokens",
+        "oklch",
+        "primitives",
+        "semantique",
+        "composants",
+        "theme clair sombre",
+        "architecture",
+        "couleur"
+      ],
+      "triggers": [
+        "architecture tokens",
+        "OKLCH",
+        "primitives sémantiques composants",
+        "thème clair sombre",
+        "teinte",
+        "variables css"
+      ],
+      "modes": [
+        "design",
+        "ai-edit",
+        "edit"
+      ],
+      "frameworks": [],
+      "agents": [
+        "opencode",
+        "claude-code",
+        "codex",
+        "deepseek",
+        "generic"
+      ],
+      "path": ".agents/skills/token-architecture-oklch/SKILL.md",
+      "dir": ".agents/skills/token-architecture-oklch",
+      "sha256": "a6d4250f4fe58158279798f5242838ae356672a6480778f5ae30b503fb03204b",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "a6d4250f4fe58158279798f5242838ae356672a6480778f5ae30b503fb03204b"
+        }
+      ],
+      "valid": true
+    },
+    {
+      "id": "typeset-typography",
+      "name": "typeset-typography",
+      "description": "Applique une discipline typographique : bannir les polices sur-utilisées (Inter, Arial), établir une hiérarchie nette, éviter les étiquettes tout en majuscules et ne pas accentuer systématiquement un seul mot dans chaque titre. À utiliser pour définir ou auditer la typographie d'une interface.",
+      "version": "1.0.0",
+      "category": "design",
+      "tags": [
+        "typographie",
+        "typeset",
+        "hierarchie",
+        "polices",
+        "echelle",
+        "interlignage",
+        "majuscules",
+        "titres",
+        "lisibilite"
+      ],
+      "triggers": [
+        "typographie",
+        "choisir une police",
+        "hiérarchie des titres",
+        "échelle typographique",
+        "interlignage",
+        "trop de majuscules",
+        "typeset"
+      ],
+      "modes": [
+        "design",
+        "ai-edit",
+        "inspect"
+      ],
+      "frameworks": [],
+      "agents": [
+        "opencode",
+        "claude-code",
+        "codex",
+        "deepseek",
+        "generic"
+      ],
+      "path": ".agents/skills/typeset-typography/SKILL.md",
+      "dir": ".agents/skills/typeset-typography",
+      "sha256": "53f018616f31ce24cd638e20b048b4be7a049e16c99409d50edceff073fdbb27",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "53f018616f31ce24cd638e20b048b4be7a049e16c99409d50edceff073fdbb27"
+        }
+      ],
+      "valid": true
+    },
+    {
+      "id": "ui-polish-performance",
+      "name": "ui-polish-performance",
+      "description": "Effectue une passe finale de finition et de performance UI : corriger les écarts aux tokens jusqu'à zéro alerte, pré-agréger les données côté backend, plafonner les points par graphique (environ 1 000 max) et optimiser le LCP. À utiliser avant livraison.",
+      "version": "1.0.0",
+      "category": "performance",
+      "tags": [
+        "polish",
+        "performance",
+        "lcp",
+        "tokens",
+        "pre-agregation",
+        "graphiques",
+        "plafond de points",
+        "finition",
+        "livraison"
+      ],
+      "triggers": [
+        "passe finale",
+        "polish ui",
+        "optimiser le lcp",
+        "zéro alerte",
+        "pré-agrégation",
+        "trop de points graphique",
+        "performance dashboard"
+      ],
+      "modes": [
+        "inspect",
+        "test",
+        "design",
+        "ai-edit"
+      ],
+      "frameworks": [],
+      "agents": [
+        "opencode",
+        "claude-code",
+        "codex",
+        "deepseek",
+        "generic"
+      ],
+      "path": ".agents/skills/ui-polish-performance/SKILL.md",
+      "dir": ".agents/skills/ui-polish-performance",
+      "sha256": "bc1049adb2194b9a4e25cd459fc5971231ad815a7332f4f28bd1592c255a4aa3",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "bc1049adb2194b9a4e25cd459fc5971231ad815a7332f4f28bd1592c255a4aa3"
+        }
+      ],
+      "valid": true
+    },
+    {
+      "id": "ui-ux-pro-max",
+      "name": "ui-ux-pro-max",
+      "description": "Exploite une base hors ligne de styles, palettes, paires de polices, types de graphiques et stacks (React, Next.js, Vue, Svelte, SwiftUI, Flutter, Tailwind, shadcn/ui) pour choisir une direction UI cohérente. À utiliser pour explorer rapidement plusieurs directions créatives.",
+      "version": "1.0.0",
+      "category": "design",
+      "tags": [
+        "ui ux pro max",
+        "catalogue",
+        "styles",
+        "palettes",
+        "polices",
+        "graphiques",
+        "stacks",
+        "react",
+        "flutter",
+        "tailwind",
+        "shadcn"
+      ],
+      "triggers": [
+        "catalogue styles",
+        "palettes",
+        "paires de polices",
+        "ui-ux-pro-max",
+        "direction créative",
+        "choisir un style",
+        "stack ui"
+      ],
+      "modes": [
+        "design",
+        "ai-edit",
+        "inspect"
+      ],
+      "frameworks": [],
+      "agents": [
+        "opencode",
+        "claude-code",
+        "codex",
+        "deepseek",
+        "generic"
+      ],
+      "path": ".agents/skills/ui-ux-pro-max/SKILL.md",
+      "dir": ".agents/skills/ui-ux-pro-max",
+      "sha256": "47a2f1b29d89dbf9f760ef0a1182bf86304669881550ec377adb0a0d051fa6cb",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "47a2f1b29d89dbf9f760ef0a1182bf86304669881550ec377adb0a0d051fa6cb"
+        }
+      ],
+      "valid": true
+    },
+    {
+      "id": "view-transitions-api",
+      "name": "view-transitions-api",
+      "description": "Utilise l'API native View Transitions pour des changements de vue ou de route fluides, en réservant Motion aux gestes continus et composants fortement interactifs. À utiliser pour les transitions de page, d'onglet ou de thème.",
+      "version": "1.0.0",
+      "category": "animation",
+      "tags": [
+        "view transitions",
+        "api native",
+        "route",
+        "navigation",
+        "page transition",
+        "startviewtransition",
+        "css"
+      ],
+      "triggers": [
+        "view transitions api",
+        "transition de page",
+        "transition de route",
+        "startViewTransition",
+        "animation native"
+      ],
+      "modes": [
+        "design",
+        "ai-edit",
+        "edit"
+      ],
+      "frameworks": [],
+      "agents": [
+        "opencode",
+        "claude-code",
+        "codex",
+        "deepseek",
+        "generic"
+      ],
+      "path": ".agents/skills/view-transitions-api/SKILL.md",
+      "dir": ".agents/skills/view-transitions-api",
+      "sha256": "9674ec869e1c4df05754fefa15827671befdc634aa1cf5ec02aad1fbac0cf47b",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "9674ec869e1c4df05754fefa15827671befdc634aa1cf5ec02aad1fbac0cf47b"
+        }
+      ],
+      "valid": true
+    },
+    {
+      "id": "virtualized-grid-freshness",
+      "name": "virtualized-grid-freshness",
+      "description": "Virtualise lignes et colonnes d'une grille massive avec TanStack Virtual (100k × 50 cellules), gère la fraîcheur des données (keepPreviousData, squelettes, last refreshed) et les pièges de performance. À utiliser pour les grilles et listes très volumineuses.",
+      "version": "1.0.0",
+      "category": "dataviz",
+      "tags": [
+        "virtualisation",
+        "tanstack virtual",
+        "grille",
+        "performance",
+        "keepPreviousData",
+        "skeleton",
+        "fraicheur",
+        "react"
+      ],
+      "triggers": [
+        "virtualiser",
+        "grille massive",
+        "tanstack virtual",
+        "100k lignes",
+        "liste longue",
+        "latence",
+        "last refreshed",
+        "stale data"
+      ],
+      "modes": [
+        "design",
+        "ai-edit",
+        "edit",
+        "debug"
+      ],
+      "frameworks": [],
+      "agents": [
+        "opencode",
+        "claude-code",
+        "codex",
+        "deepseek",
+        "generic"
+      ],
+      "path": ".agents/skills/virtualized-grid-freshness/SKILL.md",
+      "dir": ".agents/skills/virtualized-grid-freshness",
+      "sha256": "d6113df08d97798be744180965df035460d40aa2439f59c48fc158f11f6fe171",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "d6113df08d97798be744180965df035460d40aa2439f59c48fc158f11f6fe171"
+        }
+      ],
+      "valid": true
+    },
+    {
+      "id": "visual-picker-context",
+      "name": "visual-picker-context",
+      "description": "Extrait et normalise le contexte visuel et technique d'un élément sélectionné dans une interface web (HTML, CSS calculé, sélecteur DOM, dimensions, parent, capture, URL, résolution). À utiliser dès qu'un utilisateur clique ou sélectionne un élément dans Source Browser, ou demande d'analyser un élément précis avant modification.",
+      "version": "1.0.0",
+      "category": "inspection",
+      "tags": [
+        "dom",
+        "css",
+        "inspecteur",
+        "element",
+        "selection",
+        "screenshot",
+        "visuel",
+        "contexte"
+      ],
+      "triggers": [
+        "sélectionner un élément",
+        "inspecter",
+        "clic sur l'élément",
+        "bouton sélectionné",
+        "contexte visuel",
+        "picker",
+        "get selection"
+      ],
+      "modes": [
+        "inspect",
+        "edit",
+        "ai-edit",
+        "design"
+      ],
+      "frameworks": [],
+      "agents": [
+        "opencode",
+        "claude-code",
+        "codex",
+        "deepseek",
+        "generic"
+      ],
+      "path": ".agents/skills/visual-picker-context/SKILL.md",
+      "dir": ".agents/skills/visual-picker-context",
+      "sha256": "d4e4bb91df8d31d1bfe54c5d0c0a5351ea7708084e9fd843f01e9584e5ffb7fd",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "d4e4bb91df8d31d1bfe54c5d0c0a5351ea7708084e9fd843f01e9584e5ffb7fd"
+        }
+      ],
+      "valid": true
+    },
+    {
+      "id": "visual-regression",
+      "name": "visual-regression",
+      "description": "Capture, compare et valide des captures d'écran avant/après pour détecter des régressions graphiques. Gère les seuils de tolérance, les masques et la génération de rapports de différence. À utiliser après une modification visuelle ou pour un test de non-régression.",
+      "version": "1.0.0",
+      "category": "qualite",
+      "tags": [
+        "régression",
+        "comparaison",
+        "screenshot",
+        "avant après",
+        "diff",
+        "pixel",
+        "visuel",
+        "baseline"
+      ],
+      "triggers": [
+        "régression visuelle",
+        "avant après",
+        "compare les captures",
+        "screenshot diff",
+        "pixel diff",
+        "visual regression",
+        "rien n'a bougé"
+      ],
+      "modes": [
+        "compare",
+        "test",
+        "design"
+      ],
+      "frameworks": [],
+      "agents": [
+        "opencode",
+        "claude-code",
+        "codex",
+        "deepseek",
+        "generic"
+      ],
+      "path": ".agents/skills/visual-regression/SKILL.md",
+      "dir": ".agents/skills/visual-regression",
+      "sha256": "2dfb20a67e5a91eba95e6c83b7760c846358ca10a091c47e396923c213bd4720",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "2dfb20a67e5a91eba95e6c83b7760c846358ca10a091c47e396923c213bd4720"
+        }
+      ],
+      "valid": true
+    },
+    {
+      "id": "visx-d3-custom-viz",
+      "name": "visx-d3-custom-viz",
+      "description": "Réserve visx et D3.js aux visualisations propriétaires nécessitant un contrôle fin du DOM/SVG, sans réécrire les graphiques standards. À utiliser pour des visualisations sur mesure complexes ou des diagrammes métier spécifiques.",
+      "version": "1.0.0",
+      "category": "dataviz",
+      "tags": [
+        "visx",
+        "d3",
+        "svg",
+        "custom",
+        "visualisation",
+        "diagramme",
+        "controle fin",
+        "sur mesure"
+      ],
+      "triggers": [
+        "visx",
+        "d3",
+        "visualisation sur mesure",
+        "diagramme custom",
+        "svg complexe",
+        "graphique propriétaire"
+      ],
+      "modes": [
+        "design",
+        "ai-edit",
+        "edit"
+      ],
+      "frameworks": [],
+      "agents": [
+        "opencode",
+        "claude-code",
+        "codex",
+        "deepseek",
+        "generic"
+      ],
+      "path": ".agents/skills/visx-d3-custom-viz/SKILL.md",
+      "dir": ".agents/skills/visx-d3-custom-viz",
+      "sha256": "c49dfb40eb2fed59df30bc30c117251f6b2b6b5bb5fa146dd33f7abd0169705c",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "c49dfb40eb2fed59df30bc30c117251f6b2b6b5bb5fa146dd33f7abd0169705c"
+        }
+      ],
+      "valid": true
+    },
+    {
+      "id": "wcag-contrast-color",
+      "name": "wcag-contrast-color",
+      "description": "Applique WCAG 2.2 AA pour les contrastes et la couleur : ratio ≥ 4.5:1 pour le texte normal, ≥ 3:1 pour le texte large et les éléments non textuels, et jamais de statut transmis par la couleur seule (1.4.1, 1.4.3, 1.4.11). À utiliser pour auditer ou corriger des couleurs.",
+      "version": "1.0.0",
+      "category": "accessibility",
+      "tags": [
+        "wcag 2.2",
+        "contraste",
+        "couleur",
+        "1.4.1",
+        "1.4.3",
+        "1.4.11",
+        "aa",
+        "accessibilite",
+        "ratios"
+      ],
+      "triggers": [
+        "contraste insuffisant",
+        "wcag",
+        "ratio de contraste",
+        "couleur seule",
+        "texte peu lisible",
+        "accessibilité couleur",
+        "4.5:1"
+      ],
+      "modes": [
+        "design",
+        "inspect",
+        "test",
+        "ai-edit"
+      ],
+      "frameworks": [],
+      "agents": [
+        "opencode",
+        "claude-code",
+        "codex",
+        "deepseek",
+        "generic"
+      ],
+      "path": ".agents/skills/wcag-contrast-color/SKILL.md",
+      "dir": ".agents/skills/wcag-contrast-color",
+      "sha256": "d1db58a38768f984958f31cafcd0f4c4b3cf428d0790aacbf76fac91ed8c4db9",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "d1db58a38768f984958f31cafcd0f4c4b3cf428d0790aacbf76fac91ed8c4db9"
+        }
+      ],
+      "valid": true
+    },
+    {
+      "id": "wcag-touch-target-focus",
+      "name": "wcag-touch-target-focus",
+      "description": "Applique WCAG 2.2 pour les cibles tactiles, le focus et le glisser-déposer : cible minimale de 24 × 24 px CSS (44 px recommandés sur mobile), focus jamais masqué (2.4.11) et alternative au drag (2.5.7, 2.5.8). À utiliser pour auditer les interactions.",
+      "version": "1.0.0",
+      "category": "accessibility",
+      "tags": [
+        "wcag 2.2",
+        "cible tactile",
+        "focus",
+        "2.4.11",
+        "2.5.7",
+        "2.5.8",
+        "drag and drop",
+        "clavier",
+        "mobile",
+        "24px",
+        "44px"
+      ],
+      "triggers": [
+        "cible tactile trop petite",
+        "focus masqué",
+        "24px",
+        "44px",
+        "glisser-déposer inaccessible",
+        "focus visible",
+        "wcag 2.5.8"
+      ],
+      "modes": [
+        "design",
+        "inspect",
+        "test",
+        "ai-edit"
+      ],
+      "frameworks": [],
+      "agents": [
+        "opencode",
+        "claude-code",
+        "codex",
+        "deepseek",
+        "generic"
+      ],
+      "path": ".agents/skills/wcag-touch-target-focus/SKILL.md",
+      "dir": ".agents/skills/wcag-touch-target-focus",
+      "sha256": "ee009164ea8476265bbfb2d6174dfbdd8da3d5f8cbf863cc849e033e997756ad",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "ee009164ea8476265bbfb2d6174dfbdd8da3d5f8cbf863cc849e033e997756ad"
+        }
+      ],
+      "valid": true
+    },
+    {
+      "id": "web-design-guidelines-audit",
+      "name": "web-design-guidelines-audit",
+      "description": "Audite systématiquement le code UI généré face aux Web Interface Guidelines (accessibilité, UX, ergonomie des formulaires et navigation). Inspiré de vercel-labs/agent-skills web-design-guidelines.",
+      "version": "1.0.0",
+      "category": "accessibility",
+      "tags": [
+        "web interface guidelines",
+        "audit",
+        "accessibilite",
+        "ux",
+        "formulaires",
+        "navigation",
+        "vercel",
+        "revue ui"
+      ],
+      "triggers": [
+        "audit web design",
+        "web interface guidelines",
+        "revue ui",
+        "ergonomie formulaire",
+        "navigation clavier",
+        "qualité interface"
+      ],
+      "modes": [
+        "inspect",
+        "test",
+        "design"
+      ],
+      "frameworks": [],
+      "agents": [
+        "opencode",
+        "claude-code",
+        "codex",
+        "deepseek",
+        "generic"
+      ],
+      "path": ".agents/skills/web-design-guidelines-audit/SKILL.md",
+      "dir": ".agents/skills/web-design-guidelines-audit",
+      "sha256": "e517d34e1fe1b3344d3afa09e2bd148091cfa0a9dcc546c0c598444246918bb6",
+      "files": [
+        {
+          "path": "SKILL.md",
+          "sha256": "e517d34e1fe1b3344d3afa09e2bd148091cfa0a9dcc546c0c598444246918bb6"
+        }
+      ],
+      "valid": true
+    }
+  ]
+}

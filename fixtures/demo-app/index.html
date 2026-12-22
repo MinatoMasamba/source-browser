@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Mboka Demo — Paiement QR</title>
+    <style>
+      :root {
+        --primary: #0ea5e9;
+        --primary-dark: #0369a1;
+        --surface: #ffffff;
+        --text: #0f172a;
+        --muted: #64748b;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+        background: linear-gradient(160deg, #f0f9ff, #e0f2fe 55%, #f8fafc);
+        color: var(--text);
+        min-height: 100vh;
+        padding: 32px 16px;
+      }
+      main { max-width: 720px; margin: 0 auto; }
+      .hero { text-align: center; padding: 24px 8px 16px; }
+      .hero h1 { font-size: 28px; margin: 0 0 8px; letter-spacing: -0.02em; }
+      .hero p { color: var(--muted); margin: 0; }
+      .card {
+        background: var(--surface);
+        border: 1px solid #e2e8f0;
+        border-radius: 16px;
+        padding: 20px;
+        margin-top: 24px;
+        box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+      }
+      .card h2 { margin: 0 0 12px; font-size: 18px; }
+      .amount {
+        font-size: 32px;
+        font-weight: 700;
+        letter-spacing: -0.03em;
+        margin: 8px 0 16px;
+      }
+      .amount small { font-size: 14px; font-weight: 500; color: var(--muted); }
+      .btn-primary {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        width: 100%;
+        justify-content: center;
+        height: 52px;
+        border: none;
+        border-radius: 12px;
+        background: var(--primary);
+        color: #ffffff;
+        font-size: 16px;
+        font-weight: 600;
+        cursor: pointer;
+        transition: background 0.15s ease;
+      }
+      .btn-primary:hover { background: var(--primary-dark); }
+      .btn-secondary {
+        margin-top: 10px;
+        width: 100%;
+        height: 44px;
+        border: 1px solid #cbd5e1;
+        border-radius: 12px;
+        background: #ffffff;
+        color: var(--text);
+        font-size: 14px;
+        cursor: pointer;
+      }
+      .muted { color: var(--muted); font-size: 12px; margin-top: 12px; text-align: center; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section class="hero">
+        <h1>Encaissement par QR</h1>
+        <p>Encaissez vos ventes en CDF avec Mobile Money.</p>
+      </section>
+
+      <section class="card checkout-card" data-merchant="motard1">
+        <h2>Demande de paiement</h2>
+        <div class="amount">5 000 <small>CDF</small></div>
+        <button class="btn-primary" data-action="pay" aria-label="Payer maintenant">Payer maintenant</button>
+        <button class="btn-secondary" data-action="cancel">Annuler la demande</button>
+        <p class="muted">Paiement simulé — aucun débit réel</p>
+      </section>
+    </main>
+  </body>
+</html>

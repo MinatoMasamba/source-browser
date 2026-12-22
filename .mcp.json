@@ -1,0 +1,13 @@
+{
+  "mcpServers": {
+    "source-browser": {
+      "command": "node",
+      "args": [
+        "/home/minato/source-browser/packages/mcp-server/bin/source-mcp.mjs"
+      ],
+      "env": {
+        "SOURCE_BROWSER_WS_URL": "ws://127.0.0.1:4317"
+      }
+    }
+  }
+}

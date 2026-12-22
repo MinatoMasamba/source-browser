@@ -1,0 +1,14 @@
+{
+  "servers": [
+    {
+      "name": "source-browser",
+      "transport": "stdio",
+      "command": [
+        "node",
+        "/home/minato/source-browser/packages/mcp-server/bin/source-mcp.mjs"
+      ],
+      "enabled": true,
+      "timeout_sec": 60
+    }
+  ]
+}

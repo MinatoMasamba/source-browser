@@ -1,0 +1,10 @@
+{
+  "name": "@source-browser/dom-inspector",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Inspecteur visuel injecté et extraction du contexte DOM/CSS",
+  "exports": {
+    ".": "./src/index.mjs"
+  }
+}

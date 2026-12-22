@@ -1,0 +1,37 @@
+{
+  "name": "@source-browser/desktop",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Application desktop Electron de Source Browser",
+  "main": "electron/main.mjs",
+  "scripts": {
+    "dev": "node scripts/dev.mjs",
+    "build": "vite build",
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "start": "electron .",
+    "preview": "vite preview"
+  },
+  "dependencies": {
+    "@source-browser/core": "0.1.0",
+    "@source-browser/dom-inspector": "0.1.0",
+    "@source-browser/mcp-server": "0.1.0",
+    "@source-browser/skills": "1.0.0",
+    "@source-browser/source-mapper": "0.1.0",
+    "@source-browser/storage": "0.1.0",
+    "lucide-react": "^0.468.0",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.0.0",
+    "@types/node": "^22.10.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "electron": "^35.7.5",
+    "tailwindcss": "^4.0.0",
+    "typescript": "^5.7.2",
+    "vite": "^6.0.0"
+  }
+}

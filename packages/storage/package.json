@@ -1,0 +1,13 @@
+{
+  "name": "@source-browser/storage",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Stockage SQLite local des sessions, sélections, modifications et exécutions de compétences",
+  "exports": {
+    ".": "./src/index.mjs"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  }
+}

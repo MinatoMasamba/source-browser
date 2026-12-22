@@ -1,0 +1,253 @@
+# Pack compétences pour modèles génériques (DeepSeek, API, LLM)
+
+Injecter l'index ci-dessous dans le prompt système, puis charger le contenu complet de `SKILL.md` uniquement pour les compétences sélectionnées par :
+`source-skills select --task "<instruction>" --json`.
+
+- **accessibility-audit** (accessibilite, v1.0.0) — Détecte et corrige les problèmes d'accessibilité d'une interface web selon WCAG (contrastes, alternatives textuelles, labels, rôles ARIA, navigation clavier, focus, hiérarchie de titres, formulaires). À utiliser pour un audit d'accessibilité ou avant de livrer un composant.
+  - déclencheurs : audit accessibilité, a11y, wcag, contraste insuffisant, aria, navigation clavier, accessibility audit
+  - modes : design, inspect, ai-edit, test
+  - fichier : .agents/skills/accessibility-audit/SKILL.md
+- **accessible-headless-primitives** (components, v1.0.0) — S'appuie sur des primitives headless accessibles (Radix UI, React Aria, Base UI, shadcn/ui) pour les comportements complexes — modales, menus, tooltips, combobox — via le pattern asChild plutôt que de coder l'ARIA à la main. À utiliser avant d'implémenter un composant interactif complexe.
+  - déclencheurs : composant accessible, radix, react aria, base ui, shadcn, asChild, combobox, menu déroulant, tooltip accessible
+  - modes : design, ai-edit, edit
+  - fichier : .agents/skills/accessible-headless-primitives/SKILL.md
+- **accessible-overlays-command-palette** (components, v1.0.0) — Gère les overlays et palettes de commandes (modales, cmdk, Base UI) avec clic backdrop, touche Escape, piège de focus, retour du focus et attribut inert sur l'arrière-plan. À utiliser pour tout dialogue, tiroir, popover ou command palette.
+  - déclencheurs : modale accessible, command palette, cmdk, focus trap, escape, clic backdrop, inert, overlay, tiroir
+  - modes : design, ai-edit, edit, test
+  - fichier : .agents/skills/accessible-overlays-command-palette/SKILL.md
+- **advanced-effects-webgl** (animation, v1.0.0) — Encadre les effets avancés (shaders, scènes Three.js/WebGL, parallaxes multicouches) pour les limiter aux expériences expressives justifiées, avec un budget GPU maîtrisé et des replis tactile et clavier. À utiliser avant d'intégrer un effet 3D ou WebGL.
+  - déclencheurs : three.js, webgl, shader, effet 3d, parallaxe, scène 3d, effet avancé, overdrive
+  - modes : design, ai-edit, debug
+  - fichier : .agents/skills/advanced-effects-webgl/SKILL.md
+- **agentic-design-governance** (design-system, v1.0.0) — Documente chaque composant avec des métadonnées lisibles par machine (props, variantes, états, usages, anti-patterns) pour éviter que les agents réinventent l'UI. Inspiré d'agentic-design-systems et ai-component-metadata.
+  - déclencheurs : documenter un composant, métadonnées composant, éviter de recréer un composant, gouvernance design, catalogue composants, ai-component-metadata
+  - modes : design, ai-edit, inspect
+  - fichier : .agents/skills/agentic-design-governance/SKILL.md
+- **animate-curves-frequency** (animation, v1.0.0) — Choisit la courbe d'accélération et la durée d'une animation selon la fréquence d'interaction, autorise l'interruption en cours de route et audite le résultat. Inspiré du workflow emilkowalski/skills animate et review-animations.
+  - déclencheurs : quelle durée animation, easing, courbe d'accélération, animation trop lente, animate, review animations
+  - modes : design, ai-edit, inspect
+  - fichier : .agents/skills/animate-curves-frequency/SKILL.md
+- **aria-dynamic-semantics** (accessibility, v1.0.0) — Applique les rôles et attributs ARIA dynamiques : role dialog/alertdialog avec aria-modal, aria-live pour les toasts, ordre Tab fidèle à l'ordre visuel et roving tabindex pour les barres d'outils. À utiliser pour les composants interactifs dynamiques.
+  - déclencheurs : aria dynamique, role dialog, aria-live, toast accessible, ordre tab, roving tabindex, barre d'outils clavier, lecteur d'écran
+  - modes : design, inspect, test, ai-edit
+  - fichier : .agents/skills/aria-dynamic-semantics/SKILL.md
+- **calibrated-spring-physics** (animation, v1.0.0) — Calibre la physique de ressort (stiffness et damping) pour des réactions sèches et précises sans rebond, et proscrit les easings bounce ou elastic datés dans les interfaces métier. À utiliser pour régler une animation Motion ou CSS.
+  - déclencheurs : animation ressort, spring, stiffness, damping, rebond, bounce, elastic, réglage animation
+  - modes : design, ai-edit, inspect
+  - fichier : .agents/skills/calibrated-spring-physics/SKILL.md
+- **chart-selection-grammar** (dataviz, v1.0.0) — Choisit le type de graphique adapté à l'intention de comparaison : barres pour les catégories, courbes pour les tendances, donuts limités à 3–5 segments, nuages de points pour les anomalies et tableaux pour les valeurs exactes. À utiliser pour concevoir ou corriger une visualisation.
+  - déclencheurs : quel graphique choisir, choisir un chart, barres ou courbes, donut, nuage de points, visualisation de données
+  - modes : design, ai-edit, inspect
+  - fichier : .agents/skills/chart-selection-grammar/SKILL.md
+- **clarify-onboarding-ux-writing** (ux-writing, v1.0.0) — Rédige l'interface du point de vue de l'utilisateur final (zéro jargon de prompt), soigne les états vides, le premier lancement et les messages de récupération d'erreur. À utiliser pour tout texte d'interface, onboarding ou erreur.
+  - déclencheurs : texte de l'interface, message d'erreur, état vide, onboarding, microcopy, UX writing, clair et concis, jargon
+  - modes : design, ai-edit, inspect
+  - fichier : .agents/skills/clarify-onboarding-ux-writing/SKILL.md
+- **colorize-chromatic** (design, v1.0.0) — Maîtrise chromatique : rester neutre par défaut, réserver la couleur au sens (alerte, cible, action), teinter les noirs et gris plutôt que d'utiliser du noir pur et proscrire le texte gris sur fond coloré. À utiliser pour définir ou corriger une palette.
+  - déclencheurs : palette de couleurs, trop de couleurs, contraste, noir pur, couleurs sémantiques, thème clair sombre, colorize
+  - modes : design, ai-edit, inspect
+  - fichier : .agents/skills/colorize-chromatic/SKILL.md
+- **complete-state-model** (ux, v1.0.0) — Implémente tous les états d'un composant ou d'une vue : succès, succès partiel, donnée obsolète, hors-ligne, retry, erreur de validation/permission/serveur, hover, focus, active, selected, disabled, busy et annulation/récupération des actions destructrices. À utiliser avant de considérer une UI terminée.
+  - déclencheurs : tous les états, état de chargement, état d'erreur, hors ligne, stale, retry, état vide, harden ui, annulation
+  - modes : design, ai-edit, inspect, test
+  - fichier : .agents/skills/complete-state-model/SKILL.md
+- **css-linear-spring-approximation** (animation, v1.0.0) — Génère des courbes CSS linear() pour approximer un ressort ou une animation M3 Expressive sans runtime JavaScript sur les composants simples. À utiliser quand un effet spring est voulu en CSS pur.
+  - déclencheurs : spring en css, linear(), courbe linear, approximation ressort, m3 expressive, easing css
+  - modes : design, ai-edit, edit
+  - fichier : .agents/skills/css-linear-spring-approximation/SKILL.md
+- **css-scroll-driven-animations** (animation, v1.0.0) — Déporte les animations liées au scroll hors du thread principal avec CSS animation-timeline, scroll() et view(). À utiliser pour les effets de progression, apparition au scroll ou parallaxe légère sans JavaScript.
+  - déclencheurs : animation au scroll, scroll timeline, animation-timeline, view timeline, progression scroll, parallaxe css
+  - modes : design, ai-edit, edit
+  - fichier : .agents/skills/css-scroll-driven-animations/SKILL.md
+- **dashboard-typology** (dashboard, v1.0.0) — Qualifie un tableau de bord avant tout code (opérationnel, analytique, stratégique ou tactique) et aligne la profondeur d'information sur le persona (dirigeant, analyste, opérateur). À utiliser pour concevoir ou auditer un dashboard orienté décision.
+  - déclencheurs : type de dashboard, conçois un dashboard, tableau de bord, kpi, persona dirigeant analyste operateur
+  - modes : design, ai-edit, inspect
+  - fichier : .agents/skills/dashboard-typology/SKILL.md
+- **design-audit** (design, v1.0.0) — Analyse la qualité visuelle et la cohérence d'une interface (hiérarchie, espacement, typographie, couleurs, contraste, alignement, états interactifs) et propose des améliorations ciblées sans changer les fonctionnalités métier. À utiliser pour une demande d'audit design, de refonte visuelle ou d'amélioration graphique.
+  - déclencheurs : améliore le design, audit visuel, cohérence graphique, ui ux, refonte visuelle, design audit, est-ce beau
+  - modes : design, compare, ai-edit
+  - fichier : .agents/skills/design-audit/SKILL.md
+- **design-product-docs** (design-system, v1.0.0) — Génère et maintient DESIGN.md et PRODUCT.md portables (format Google Stitch) précisant la voie brand ou product, les anti-références, la voix et les tokens actifs. À utiliser pour documenter le système visuel d'un dépôt.
+  - déclencheurs : documenter le design system, DESIGN.md, PRODUCT.md, direction brand ou product, anti-références, voix produit, documentation ui
+  - modes : design, ai-edit, inspect
+  - fichier : .agents/skills/design-product-docs/SKILL.md
+- **deterministic-audit-ci** (qa, v1.0.0) — Exécute un audit déterministe sans LLM en intégration continue (ex. npx impeccable detect src/) pour bloquer contrastes faibles, hiérarchies plates, side tabs et empilements d'icônes génériques avant fusion. À utiliser pour mettre en place ou lancer un gate qualité UI.
+  - déclencheurs : audit ci, gate qualité ui, impeccable detect, bloquer avant merge, lint design, vérification automatique ui
+  - modes : test, inspect
+  - fichier : .agents/skills/deterministic-audit-ci/SKILL.md
+- **distill-layout-anti-cards** (design, v1.0.0) — Lutte contre la « card soup » : retire bordures et fonds superflus quand l'espace blanc suffit, et interdit l'imbrication de cartes sans justification sémantique. À utiliser pour nettoyer la structure visuelle d'un dashboard ou d'une page.
+  - déclencheurs : trop de cartes, card soup, cartes imbriquées, nettoyer le layout, espace blanc, bordures inutiles, simplifier l'interface
+  - modes : design, ai-edit, inspect
+  - fichier : .agents/skills/distill-layout-anti-cards/SKILL.md
+- **distinctive-editorial-frontend** (design, v1.0.0) — Compose des mises en page éditoriales à forte personnalité (grilles CSS, typographie expressive, arrière-plans superposés, prototypes animés) pour se démarquer des layouts génériques. Inspiré de distinctive-frontend et huashu-design.
+  - déclencheurs : mise en page éditoriale, design distinctif, grille originale, typographie expressive, page marquante, huashu
+  - modes : design, ai-edit, inspect
+  - fichier : .agents/skills/distinctive-editorial-frontend/SKILL.md
+- **dtcg-tokens** (design-system, v1.0.0) — Structure les tokens de design en JSON W3C DTCG 2025.10 avec $value, $type, $description et alias {palette.x.y}. À utiliser pour créer ou migrer un fichier de tokens portable entre outils et agents.
+  - déclencheurs : tokens DTCG, fichier .tokens.json, design tokens, $value, $type, alias de tokens, migrer des tokens
+  - modes : design, ai-edit, edit
+  - fichier : .agents/skills/dtcg-tokens/SKILL.md
+- **echarts-high-volume-viz** (dataviz, v1.0.0) — Utilise Apache ECharts (Canvas/WebGL, chargement progressif) pour les visualisations à forte volumétrie, cartes géographiques, Sankey, sunburst et heatmaps. À utiliser au-delà de quelques milliers de points ou pour des types de graphiques avancés.
+  - déclencheurs : beaucoup de points, echarts, carte géographique, sankey, sunburst, heatmap, graphique volumineux, canvas
+  - modes : design, ai-edit, edit, debug
+  - fichier : .agents/skills/echarts-high-volume-viz/SKILL.md
+- **figma-fidelity-implementation** (design, v1.0.0) — Convertit une maquette Figma ou une image en interface en réutilisant strictement les composants et tokens existants avant d'en créer de nouveaux. À utiliser pour implémenter une maquette avec fidélité sans dette de design.
+  - déclencheurs : implémenter une maquette, maquette figma, convertir une image en ui, fidélité au design, build-design, figma implement
+  - modes : design, ai-edit, edit, inspect
+  - fichier : .agents/skills/figma-fidelity-implementation/SKILL.md
+- **five-second-fz-scan** (dashboard, v1.0.0) — Applique le test des 5 secondes et la lecture en F/Z aux tableaux de bord : indicateur critique en haut à gauche, vue principale limitée à 3–7 KPI et statut global compréhensible immédiatement. À utiliser pour auditer la hiérarchie visuelle d'un dashboard.
+  - déclencheurs : test des 5 secondes, lecture en F, lecture en Z, hiérarchie visuelle, indicateur critique, dashboard illisible
+  - modes : design, inspect, compare
+  - fichier : .agents/skills/five-second-fz-scan/SKILL.md
+- **flutter-inspector** (flutter, v1.0.0) — Inspecte les widgets d'une application Flutter via Flutter Inspector et le Dart VM Service (et non le DOM), identifie le widget et le fichier Dart responsables, et modifie le code Flutter de façon ciblée. À utiliser pour toute interface Flutter native.
+  - déclencheurs : widget flutter, inspecteur flutter, dart vm service, application flutter, écran flutter, flutter inspector
+  - modes : flutter, inspect, ai-edit, debug
+  - fichier : .agents/skills/flutter-inspector/SKILL.md
+- **frontend-design** (design, v1.0.0) — Base de direction visuelle en deux passes : plan de design compact (4–6 hex nommés, rôles typographiques, principes) puis code React/Tailwind de production sans clichés génériques. Inspiré du SKILL.md officiel anthropics/skills frontend-design.
+  - déclencheurs : design une interface, frontend design, direction artistique, nouvelle page, plan de design, ui générique, anti slop
+  - modes : design, ai-edit, inspect
+  - fichier : .agents/skills/frontend-design/SKILL.md
+- **git-diff-review** (git, v1.0.0) — Inspecte les modifications en cours (git diff/status), vérifie qu'elles sont minimales et cohérentes, crée des points de contrôle pour annuler facilement, et présente un résumé avant validation. À utiliser après toute modification ou avant de valider/annuler des changements.
+  - déclencheurs : git diff, montre les changements, revue des modifications, annule, annuler les changements, avant après, checkpoint
+  - modes : edit, ai-edit, compare, debug
+  - fichier : .agents/skills/git-diff-review/SKILL.md
+- **gpu-animation-constraints** (animation, v1.0.0) — Encadre les animations web pour préserver les performances GPU : privilégier transform et opacity, éviter les recalculs de layout et proscrire le scroll hijacking. À utiliser avant d'ajouter une animation ou pour auditer une animation coûteuse.
+  - déclencheurs : animation lente, performance animation, gpu, transform opacity, scroll hijacking, jank, 60 fps
+  - modes : design, ai-edit, inspect, debug
+  - fichier : .agents/skills/gpu-animation-constraints/SKILL.md
+- **graphify-explorer** (architecture, v1.0.0) — Explore l'architecture d'un projet et les dépendances entre fichiers, composants, routes et assets pour évaluer l'impact d'une modification. Utilise Graphify s'il est installé, sinon ripgrep, grep et parcours de fichiers. À utiliser pour comprendre un projet ou trouver les dépendances d'un élément.
+  - déclencheurs : explore l'architecture, graphify, dépendances, impact d'une modification, qu'est-ce qui utilise ce composant, carte du projet
+  - modes : inspect, debug, ai-edit, design
+  - fichier : .agents/skills/graphify-explorer/SKILL.md
+- **hallmark-brand-extraction** (design, v1.0.0) — Extrait l'ADN visuel d'une capture d'écran ou d'une URL existante (palette, typographie, rythme, composants, ton) pour auditer, refondre ou diversifier une interface. Inspiré de podo/design-agent-skills hallmark.
+  - déclencheurs : extrait le style, adn visuel, refonte, à partir de cette capture, hallmarque, identité de marque, diversifier le design
+  - modes : design, inspect, compare
+  - fichier : .agents/skills/hallmark-brand-extraction/SKILL.md
+- **impeccable-commands** (design, v1.0.0) — Pilote une passe de design et de critique avec le pack impeccable (init, craft, audit, polish, bolder, quieter, live) et son détecteur déterministe de 58 à 61 règles. À utiliser pour auditer, polir ou renforcer une interface existante dans un dépôt.
+  - déclencheurs : impeccable, audit design, polish ui, bolder, quieter, craft, /impeccable, détecteur design
+  - modes : design, inspect, ai-edit, test
+  - fichier : .agents/skills/impeccable-commands/SKILL.md
+- **micro-interactions-delight** (animation, v1.0.0) — Ajoute de la finesse aux états hover, toasts, validations et confirmations uniquement après stabilisation de la mise en page statique. À utiliser pour polir une interface sans masquer les problèmes de structure ou d'accessibilité.
+  - déclencheurs : micro-interaction, hover, toast, confirmation, feedback visuel, rendre l'interface agréable, finition ui
+  - modes : design, ai-edit, inspect
+  - fichier : .agents/skills/micro-interactions-delight/SKILL.md
+- **motion-layout-transitions** (animation, v1.0.0) — Utilise Motion (motion/react, ex-framer-motion) pour les transitions de layout : props layout et layoutId pour les éléments partagés, AnimatePresence avec key obligatoire pour les sorties du DOM. À utiliser pour animer un changement structurel ou une transition entre vues.
+  - déclencheurs : motion react, framer motion, layout animation, layoutid, animatepresence, sortie du dom, transition de vue react
+  - modes : design, ai-edit, edit
+  - fichier : .agents/skills/motion-layout-transitions/SKILL.md
+- **natural-testing** (tests, v1.0.0) — Convertit un scénario utilisateur en langage naturel en test automatisé exécutable (Playwright ou équivalent), l'exécute, et rapporte les résultats avec preuves (captures, logs, étapes). À utiliser pour tester un parcours, vérifier une fonctionnalité ou reproduire un bug.
+  - déclencheurs : teste le parcours, écris un test, vérifie que, reproduis le bug, natural testing, scénario utilisateur
+  - modes : test, debug, ai-edit
+  - fichier : .agents/skills/natural-testing/SKILL.md
+- **normalize-search-ux** (ux, v1.0.0) — Réaligne les espacements, rayons et tailles qui ont dérivé entre sessions et structure l'autocomplétion, les filtres à facettes et l'état zéro résultat. À utiliser pour harmoniser un design system ou concevoir une recherche.
+  - déclencheurs : normaliser les espacements, dérive design, recherche, autocomplete, filtres à facettes, aucun résultat, search ux
+  - modes : design, ai-edit, inspect
+  - fichier : .agents/skills/normalize-search-ux/SKILL.md
+- **number-formatting-context** (dashboard, v1.0.0) — Formate et contextualise les nombres d'une interface : cible ou période précédente, arrondi des grands montants, unités, devises, pourcentages et points de pourcentage. À utiliser pour toute métrique ou tableau de bord financier.
+  - déclencheurs : formater les nombres, montants, devise, pourcentage, points de pourcentage, arrondir, unités, kpi sans contexte
+  - modes : design, ai-edit, inspect
+  - fichier : .agents/skills/number-formatting-context/SKILL.md
+- **react-best-practices** (react, v1.0.0) — Applique plus de 40 règles React classées par impact (8 catégories) : éliminer les waterfalls async, réduire le bundle client, paralléliser les requêtes et utiliser l'initialisation paresseuse de useState. Inspiré de vercel-labs/agent-skills react-best-practices.
+  - déclencheurs : performance react, waterfall async, bundle js, useState paresseux, re-render, optimisation react, bonnes pratiques react
+  - modes : ai-edit, debug, inspect
+  - fichier : .agents/skills/react-best-practices/SKILL.md
+- **recharts-tremor-charts** (dataviz, v1.0.0) — Implémente des graphiques React standards et des dashboards SaaS avec Recharts, shadcn/ui charts et Tremor, thématisés par variables CSS (--chart-1, etc.). À utiliser pour les visualisations courantes sans contrainte de très haute volumétrie.
+  - déclencheurs : graphique react, recharts, tremor, shadcn chart, courbe react, bar chart react, dashboard saas
+  - modes : design, ai-edit, edit
+  - fichier : .agents/skills/recharts-tremor-charts/SKILL.md
+- **reduced-motion-safety** (accessibility, v1.0.0) — Respecte WCAG 2.2 et la préférence prefers-reduced-motion en enveloppant chaque animation CSS et en utilisant useReducedMotion en React pour fournir une alternative sobre (fondu simple ou état statique). À utiliser avant de livrer toute animation.
+  - déclencheurs : reduced motion, prefers-reduced-motion, accessibilité animation, mouvement réduit, vertige, animateur accessibilité
+  - modes : design, ai-edit, inspect, test
+  - fichier : .agents/skills/reduced-motion-safety/SKILL.md
+- **responsive-adaptability** (accessibility, v1.0.0) — Vérifie l'adaptativité et le responsive : largeurs représentatives (< 768 px empilé sans scroll horizontal), zoom texte 200 % sans perte fonctionnelle et remplacement des tooltips hover par du tap ou des libellés visibles sur tactile. À utiliser pour valider ou corriger une interface.
+  - déclencheurs : responsive, mobile, tablette, scroll horizontal, zoom 200 pourcent, tooltip tactile, adaptation écran, media query
+  - modes : design, inspect, test, compare
+  - fichier : .agents/skills/responsive-adaptability/SKILL.md
+- **responsive-studio** (responsive, v1.0.0) — Vérifie et corrige le rendu d'une interface sur différentes tailles d'écran (mobile, tablette, ordinateur) : débordements, points de rupture, lisibilité tactile et débordements horizontaux. À utiliser pour tester le responsive ou simuler un appareil.
+  - déclencheurs : responsif, responsive, mobile, tablette, sur téléphone, change la taille, débordement horizontal, breakpoint, responsive studio
+  - modes : design, inspect, test, compare
+  - fichier : .agents/skills/responsive-studio/SKILL.md
+- **session-replay** (diagnostic, v1.0.0) — Enregistre puis rejoue une session d'interactions utilisateur dans une interface (clics, saisies, navigation, redimensionnement) pour reproduire un bug ou revérifier un parcours. Produit un script reproductible et un rapport. À utiliser pour diagnostiquer un problème intermittent ou documenter un parcours.
+  - déclencheurs : rejoue la session, reproduis le parcours, session replay, enregistre les interactions, replay
+  - modes : debug, test, compare
+  - fichier : .agents/skills/session-replay/SKILL.md
+- **smart-skill-selector** (orchestration, v1.0.0) — Sélectionne automatiquement les compétences pertinentes parmi les compétences installées du projet en fonction de l'instruction utilisateur, du contexte visuel, du framework et du mode de travail. À utiliser avant d'exécuter une tâche complexe ou lorsqu'il faut mobiliser plusieurs compétences.
+  - déclencheurs : quelles compétences utiliser, sélectionne les compétences, smart skills, mobilise les compétences, route la tâche
+  - modes : ai-edit, design, test, debug, inspect
+  - fichier : .agents/skills/smart-skill-selector/SKILL.md
+- **source-mapping** (navigation-code, v1.0.0) — Identifie les fichiers sources probables responsables d'un élément rendu dans une interface (templates Django, composants React, widgets Flutter) à partir du sélecteur DOM, du HTML, du texte et des styles. À utiliser avant toute modification ciblée pour localiser le code exact à changer.
+  - déclencheurs : fichier source probable, où est ce composant, localiser le code, source mapping, find source, quel fichier modifier
+  - modes : inspect, edit, ai-edit, debug
+  - fichier : .agents/skills/source-mapping/SKILL.md
+- **stress-test-state-machine** (qa, v1.0.0) — Rend le composant cible sur une page temporaire pour le soumettre à des scénarios extrêmes (break) et visualise chaque état avec des données simulées (state-machine). Inspiré de jakubkrehel/skills break et state-machine.
+  - déclencheurs : stress test, casser le composant, cas limites, state machine, page temporaire, données simulées, robustesse ui
+  - modes : test, debug
+  - fichier : .agents/skills/stress-test-state-machine/SKILL.md
+- **tailwind-v4-pitfalls** (design-system, v1.0.0) — Évite les pièges Tailwind v4 : neutraliser la palette par défaut avec --color-*: initial, préfixer les espacements pour éviter les collisions --spacing-md/--container-md et configurer tailwind-merge pour les tailles personnalisées. À utiliser en cas de classe inattendue ou de conflit de thème.
+  - déclencheurs : tailwind v4 bug, collision spacing container, palette par défaut, --color-*: initial, tailwind-merge, max-w-md
+  - modes : design, ai-edit, edit, debug
+  - fichier : .agents/skills/tailwind-v4-pitfalls/SKILL.md
+- **tailwind-v4-theme** (design-system, v1.0.0) — Projette les tokens dans Tailwind CSS v4 avec @theme, :root et @theme inline pour les tokens sémantiques thématisés, et interdit les valeurs arbitraires (bg-[#3D5AFE], p-[17px]). À utiliser pour configurer ou corriger un thème Tailwind v4.
+  - déclencheurs : tailwind v4, @theme, configurer le thème, tokens tailwind, valeurs arbitraires, thème clair sombre tailwind
+  - modes : design, ai-edit, edit
+  - fichier : .agents/skills/tailwind-v4-theme/SKILL.md
+- **tanstack-table-server** (dataviz, v1.0.0) — Configure TanStack Table v8 pour de gros jeux de données en mode serveur : manualPagination, manualSorting, manualFiltering, getRowId, indexation SQL et synchronisation de l'état dans l'URL. À utiliser pour tout tableau de bord avec tableaux volumineux.
+  - déclencheurs : tableau serveur, tanstack table, pagination, tri serveur, filtrage serveur, gros tableau, données massives
+  - modes : design, ai-edit, edit, debug
+  - fichier : .agents/skills/tanstack-table-server/SKILL.md
+- **taste-frontend** (design, v1.0.0) — Réserve la direction artistique forte (design-taste-frontend) aux landing pages, portfolios et sites vitrines, et la déconseille par défaut pour les dashboards data-denses. À utiliser pour un nouveau site marketing à forte identité visuelle.
+  - déclencheurs : landing page, portfolio, site vitrine, identité visuelle forte, design marquant, creative direction, taste skill
+  - modes : design, ai-edit, inspect
+  - fichier : .agents/skills/taste-frontend/SKILL.md
+- **three-tier-metric-hierarchy** (dashboard, v1.0.0) — Organise un dashboard selon la méthode 3-tier metric hierarchy : bandeau KPI de résultat en haut, drivers explicatifs au milieu, diagnostics détaillés et tableaux en bas. À utiliser pour structurer ou réorganiser un dashboard.
+  - déclencheurs : hiérarchie des kpis, structure du dashboard, 3 niveaux, bandeau kpi, drivers, réorganise le dashboard
+  - modes : design, ai-edit, inspect
+  - fichier : .agents/skills/three-tier-metric-hierarchy/SKILL.md
+- **token-architecture-oklch** (design-system, v1.0.0) — Sépare les tokens en trois couches Primitives → Sémantiques → Composants et définit les couleurs en OKLCH pour conserver la teinte entre thèmes clair et sombre. À utiliser pour architecturer ou corriger un système de tokens.
+  - déclencheurs : architecture tokens, OKLCH, primitives sémantiques composants, thème clair sombre, teinte, variables css
+  - modes : design, ai-edit, edit
+  - fichier : .agents/skills/token-architecture-oklch/SKILL.md
+- **typeset-typography** (design, v1.0.0) — Applique une discipline typographique : bannir les polices sur-utilisées (Inter, Arial), établir une hiérarchie nette, éviter les étiquettes tout en majuscules et ne pas accentuer systématiquement un seul mot dans chaque titre. À utiliser pour définir ou auditer la typographie d'une interface.
+  - déclencheurs : typographie, choisir une police, hiérarchie des titres, échelle typographique, interlignage, trop de majuscules, typeset
+  - modes : design, ai-edit, inspect
+  - fichier : .agents/skills/typeset-typography/SKILL.md
+- **ui-polish-performance** (performance, v1.0.0) — Effectue une passe finale de finition et de performance UI : corriger les écarts aux tokens jusqu'à zéro alerte, pré-agréger les données côté backend, plafonner les points par graphique (environ 1 000 max) et optimiser le LCP. À utiliser avant livraison.
+  - déclencheurs : passe finale, polish ui, optimiser le lcp, zéro alerte, pré-agrégation, trop de points graphique, performance dashboard
+  - modes : inspect, test, design, ai-edit
+  - fichier : .agents/skills/ui-polish-performance/SKILL.md
+- **ui-ux-pro-max** (design, v1.0.0) — Exploite une base hors ligne de styles, palettes, paires de polices, types de graphiques et stacks (React, Next.js, Vue, Svelte, SwiftUI, Flutter, Tailwind, shadcn/ui) pour choisir une direction UI cohérente. À utiliser pour explorer rapidement plusieurs directions créatives.
+  - déclencheurs : catalogue styles, palettes, paires de polices, ui-ux-pro-max, direction créative, choisir un style, stack ui
+  - modes : design, ai-edit, inspect
+  - fichier : .agents/skills/ui-ux-pro-max/SKILL.md
+- **view-transitions-api** (animation, v1.0.0) — Utilise l'API native View Transitions pour des changements de vue ou de route fluides, en réservant Motion aux gestes continus et composants fortement interactifs. À utiliser pour les transitions de page, d'onglet ou de thème.
+  - déclencheurs : view transitions api, transition de page, transition de route, startViewTransition, animation native
+  - modes : design, ai-edit, edit
+  - fichier : .agents/skills/view-transitions-api/SKILL.md
+- **virtualized-grid-freshness** (dataviz, v1.0.0) — Virtualise lignes et colonnes d'une grille massive avec TanStack Virtual (100k × 50 cellules), gère la fraîcheur des données (keepPreviousData, squelettes, last refreshed) et les pièges de performance. À utiliser pour les grilles et listes très volumineuses.
+  - déclencheurs : virtualiser, grille massive, tanstack virtual, 100k lignes, liste longue, latence, last refreshed, stale data
+  - modes : design, ai-edit, edit, debug
+  - fichier : .agents/skills/virtualized-grid-freshness/SKILL.md
+- **visual-picker-context** (inspection, v1.0.0) — Extrait et normalise le contexte visuel et technique d'un élément sélectionné dans une interface web (HTML, CSS calculé, sélecteur DOM, dimensions, parent, capture, URL, résolution). À utiliser dès qu'un utilisateur clique ou sélectionne un élément dans Source Browser, ou demande d'analyser un élément précis avant modification.
+  - déclencheurs : sélectionner un élément, inspecter, clic sur l'élément, bouton sélectionné, contexte visuel, picker, get selection
+  - modes : inspect, edit, ai-edit, design
+  - fichier : .agents/skills/visual-picker-context/SKILL.md
+- **visual-regression** (qualite, v1.0.0) — Capture, compare et valide des captures d'écran avant/après pour détecter des régressions graphiques. Gère les seuils de tolérance, les masques et la génération de rapports de différence. À utiliser après une modification visuelle ou pour un test de non-régression.
+  - déclencheurs : régression visuelle, avant après, compare les captures, screenshot diff, pixel diff, visual regression, rien n'a bougé
+  - modes : compare, test, design
+  - fichier : .agents/skills/visual-regression/SKILL.md
+- **visx-d3-custom-viz** (dataviz, v1.0.0) — Réserve visx et D3.js aux visualisations propriétaires nécessitant un contrôle fin du DOM/SVG, sans réécrire les graphiques standards. À utiliser pour des visualisations sur mesure complexes ou des diagrammes métier spécifiques.
+  - déclencheurs : visx, d3, visualisation sur mesure, diagramme custom, svg complexe, graphique propriétaire
+  - modes : design, ai-edit, edit
+  - fichier : .agents/skills/visx-d3-custom-viz/SKILL.md
+- **wcag-contrast-color** (accessibility, v1.0.0) — Applique WCAG 2.2 AA pour les contrastes et la couleur : ratio ≥ 4.5:1 pour le texte normal, ≥ 3:1 pour le texte large et les éléments non textuels, et jamais de statut transmis par la couleur seule (1.4.1, 1.4.3, 1.4.11). À utiliser pour auditer ou corriger des couleurs.
+  - déclencheurs : contraste insuffisant, wcag, ratio de contraste, couleur seule, texte peu lisible, accessibilité couleur, 4.5:1
+  - modes : design, inspect, test, ai-edit
+  - fichier : .agents/skills/wcag-contrast-color/SKILL.md
+- **wcag-touch-target-focus** (accessibility, v1.0.0) — Applique WCAG 2.2 pour les cibles tactiles, le focus et le glisser-déposer : cible minimale de 24 × 24 px CSS (44 px recommandés sur mobile), focus jamais masqué (2.4.11) et alternative au drag (2.5.7, 2.5.8). À utiliser pour auditer les interactions.
+  - déclencheurs : cible tactile trop petite, focus masqué, 24px, 44px, glisser-déposer inaccessible, focus visible, wcag 2.5.8
+  - modes : design, inspect, test, ai-edit
+  - fichier : .agents/skills/wcag-touch-target-focus/SKILL.md
+- **web-design-guidelines-audit** (accessibility, v1.0.0) — Audite systématiquement le code UI généré face aux Web Interface Guidelines (accessibilité, UX, ergonomie des formulaires et navigation). Inspiré de vercel-labs/agent-skills web-design-guidelines.
+  - déclencheurs : audit web design, web interface guidelines, revue ui, ergonomie formulaire, navigation clavier, qualité interface
+  - modes : inspect, test, design
+  - fichier : .agents/skills/web-design-guidelines-audit/SKILL.md

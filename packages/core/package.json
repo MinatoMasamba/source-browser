@@ -1,0 +1,10 @@
+{
+  "name": "@source-browser/core",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Types, constantes et protocole partagés de Source Browser",
+  "exports": {
+    ".": "./src/index.mjs"
+  }
+}

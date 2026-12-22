@@ -1,0 +1,18 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "skills": {
+    "paths": [
+      "./.agents/skills"
+    ]
+  },
+  "mcp": {
+    "source-browser": {
+      "type": "local",
+      "command": [
+        "node",
+        "/home/minato/source-browser/packages/mcp-server/bin/source-mcp.mjs"
+      ],
+      "enabled": true
+    }
+  }
+}

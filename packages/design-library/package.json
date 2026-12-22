@@ -1,0 +1,14 @@
+{
+  "name": "@source-browser/design-library",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Bibliothèque de références UI/UX : maquettes, templates, composants et Agent Skills avec fiches normalisées, catégories et connecteurs",
+  "exports": {
+    ".": "./src/index.mjs",
+    "./catalog": "./src/catalog.mjs"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  }
+}

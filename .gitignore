@@ -1,0 +1,13 @@
+node_modules/
+dist/
+out/
+release/
+*.log
+.DS_Store
+*.tsbuildinfo
+artifacts/
+.sessions/
+.source-browser/
+test-output/
+.agent-cache/
+.agent-sessions/

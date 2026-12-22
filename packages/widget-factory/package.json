@@ -1,0 +1,13 @@
+{
+  "name": "@source-browser/widget-factory",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Widget Factory — modèles, instances, effets, placements et adaptateurs de code",
+  "exports": {
+    ".": "./src/index.mjs"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  }
+}

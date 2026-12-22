@@ -1,0 +1,23 @@
+{
+  "name": "@source-browser/mcp-server",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Serveur MCP local et pont WebSocket pour connecter Source Browser aux agents IA",
+  "bin": {
+    "source-mcp": "./bin/source-mcp.mjs"
+  },
+  "exports": {
+    ".": "./src/index.mjs",
+    "./hub": "./src/hub.mjs",
+    "./bridge": "./src/bridge.mjs",
+    "./mcp": "./src/mcp.mjs",
+    "./tools": "./src/tools.mjs"
+  },
+  "dependencies": {
+    "ws": "^8.18.0"
+  },
+  "scripts": {
+    "test": "node --test test/*.test.mjs"
+  }
+}
