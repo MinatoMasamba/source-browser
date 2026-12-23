@@ -254,7 +254,7 @@ const child = spawn(
   {
     cwd: root,
     env: { ...process.env, SOURCE_BROWSER_PROJECT_ROOT: projectRoot, SOURCE_BROWSER_START_URL: fixture.url, SOURCE_BROWSER_MCP_PORT: String(mcpPort),
-      ...(saSmoke ? { SA_AGENT_CONFIG_DIR: projectRoot, AGENT_API_URL: "", AGENT_API_KEY: "local-test", AGENT_MODEL: "fixture", SA_AGENT_GEMINI_DISCOVERY: "0" } : {}),
+      ...(saSmoke ? { SA_AGENT_CONFIG_DIR: projectRoot, AGENT_API_URL: "", AGENT_API_KEY: "local-test", AGENT_MODEL: "fixture", SA_AGENT_GEMINI_DISCOVERY: "0", SOURCE_BROWSER_PROJECTS_ROOT: path.join(projectRoot, "projects-root") } : {}),
     },
     stdio: ["ignore", "pipe", "pipe"],
   },
@@ -381,7 +381,28 @@ try {
     if (!selected.messages.some((message) => message.instruction.includes("Créer le thème du bouton") && message.status === "done")) {
       throw new Error("Messages de session non restitués");
     }
-    console.log("SA_agent : sessions de conversation et outils MCP validés (API locale simulée)");
+    const widgetDirs = fs.existsSync(path.join(projectRoot, "widgets")) ? fs.readdirSync(path.join(projectRoot, "widgets")) : [];
+    if (!widgetDirs.length) throw new Error("Dossier de widget non créé");
+    const widgetDir = path.join(projectRoot, "widgets", widgetDirs[0]);
+    if (!fs.existsSync(path.join(widgetDir, "widget.html")) || !fs.existsSync(path.join(widgetDir, "widget.css")) || !fs.existsSync(path.join(widgetDir, "widget.js")) || !fs.existsSync(path.join(widgetDir, "widget.json"))) {
+      throw new Error("Architecture de widget incomplète");
+    }
+    const createdProject = await appClient.evaluate(`window.sourceBrowser.createProject({ name: "smoke-projet", template: "react-tailwind" })`);
+    if (!createdProject.created || !createdProject.sessionId
+      || !fs.existsSync(path.join(createdProject.projectRoot, "package.json"))
+      || !fs.existsSync(path.join(createdProject.projectRoot, "src", "App.jsx"))
+      || !fs.existsSync(path.join(createdProject.projectRoot, "src", "components"))) {
+      throw new Error("Nouveau projet ou architecture non créé");
+    }
+    const freshSession = await appClient.evaluate(`window.sourceBrowser.agentSessionNew({ title: "Onglet smoke", tabId: "tab-smoke" })`);
+    if (!freshSession.sessionId || freshSession.projectRoot !== createdProject.projectRoot) {
+      throw new Error("Session dédiée au nouvel onglet non créée");
+    }
+    const selectedFresh = await appClient.evaluate(`window.sourceBrowser.agentSessionSelect(${freshSession.sessionId})`);
+    if (!Array.isArray(selectedFresh.messages)) throw new Error("Sélection de session vide impossible");
+    await appClient.evaluate(`window.sourceBrowser.switchProject({ projectRoot: ${JSON.stringify(projectRoot)} })`);
+    await appClient.evaluate(`window.sourceBrowser.agentSessionSelect(${session.id})`);
+    console.log("SA_agent : sessions, projet dédié, architecture clone/widget et outils MCP validés (API locale simulée)");
   }
 
   await appClient.evaluate(

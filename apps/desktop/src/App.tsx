@@ -21,7 +21,6 @@ import {
   LayoutGrid,
   Loader2,
   Maximize2,
-  Mic,
   Minus,
   MousePointer2,
   Network,
@@ -36,6 +35,8 @@ import {
   X,
 } from "lucide-react";
 import CloneStudio from "./CloneStudio";
+import PreviewTools from './PreviewTools';
+import MarkdownContent from './MarkdownContent';
 import DesignLibrary from "./DesignLibrary";
 import WidgetFactory from "./WidgetFactory";
 import ResizeHandle from "./ResizeHandle";
@@ -533,6 +534,110 @@ function basename(value: string) {
   return value.split(/[\\/]/).filter(Boolean).at(-1) ?? value;
 }
 
+function localProjectFileUrl(root: string, file: string) {
+  const normalizedRoot = root.replace(/\\/g, "/");
+  const encodedPath = file.split("/").map(encodeURIComponent).join("/");
+  return `file://${normalizedRoot.startsWith("/") ? "" : "/"}${normalizedRoot}/${encodedPath}`;
+}
+
+interface FileTreeNode {
+  name: string;
+  path: string;
+  file?: string;
+  children?: FileTreeNode[];
+}
+
+function buildFileTree(files: string[]): FileTreeNode[] {
+  const root: FileTreeNode[] = [];
+  for (const file of files) {
+    const parts = file.split("/").filter(Boolean);
+    let level = root;
+    let currentPath = "";
+    parts.forEach((part, index) => {
+      currentPath = currentPath ? `${currentPath}/${part}` : part;
+      const isFile = index === parts.length - 1;
+      if (isFile) {
+        level.push({ name: part, path: currentPath, file });
+      } else {
+        let folder = level.find((node) => !node.file && node.name === part);
+        if (!folder) {
+          folder = { name: part, path: currentPath, children: [] };
+          level.push(folder);
+        }
+        level = folder.children!;
+      }
+    });
+  }
+  const sortNodes = (nodes: FileTreeNode[]): FileTreeNode[] => nodes
+    .sort((a, b) => {
+      if (Boolean(a.file) !== Boolean(b.file)) return a.file ? 1 : -1;
+      return a.name.localeCompare(b.name);
+    })
+    .map((node) => node.children ? { ...node, children: sortNodes(node.children) } : node);
+  return sortNodes(root);
+}
+
+function collectFolders(nodes: FileTreeNode[], out: string[] = []): string[] {
+  for (const node of nodes) {
+    if (node.children) {
+      out.push(node.path);
+      collectFolders(node.children, out);
+    }
+  }
+  return out;
+}
+
+function FileTree({
+  nodes, depth = 0, expanded, onToggle, onOpen,
+}: {
+  nodes: FileTreeNode[];
+  depth?: number;
+  expanded: Set<string>;
+  onToggle: (path: string) => void;
+  onOpen: (file: string) => void;
+}) {
+  return (
+    <div className={depth === 0 ? "space-y-0.5" : "space-y-0.5"}>
+      {nodes.map((node) => {
+        if (node.children) {
+          const open = expanded.has(node.path);
+          return (
+            <div key={node.path}>
+              <button
+                type="button"
+                onClick={() => onToggle(node.path)}
+                style={{ paddingLeft: 6 + depth * 12 }}
+                className="flex w-full items-center gap-1 rounded py-0.5 text-left text-[10px] text-slate-400 hover:bg-slate-800 hover:text-slate-200"
+                title={node.path}
+              >
+                <span className="w-3 shrink-0 text-[9px] text-slate-500">{open ? "▾" : "▸"}</span>
+                <FolderOpen size={11} className="shrink-0 text-sky-400/80" />
+                <span className="truncate">{node.name}</span>
+              </button>
+              {open && node.children.length > 0 && (
+                <FileTree nodes={node.children} depth={depth + 1} expanded={expanded} onToggle={onToggle} onOpen={onOpen} />
+              )}
+            </div>
+          );
+        }
+        return (
+          <button
+            key={node.path}
+            type="button"
+            onClick={() => node.file && onOpen(node.file)}
+            style={{ paddingLeft: 18 + depth * 12 }}
+            className="flex w-full items-center gap-1 rounded py-0.5 text-left text-[10px] text-slate-300 hover:bg-sky-500/10 hover:text-sky-200"
+            title={node.file}
+          >
+            <FileCode2 size={10} className="shrink-0 text-slate-500" />
+            <span className="truncate">{node.name}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
 function selectionChipLabel(element: ElementContext) {
   const attributes = element.attributes ?? {};
   const semantic = [attributes["aria-label"], attributes.title, attributes.alt, attributes.placeholder, attributes.name]
@@ -579,6 +684,11 @@ export default function App() {
   const [tabs, setTabs] = useState<BrowserTab[]>([{ id: "tab-1", title: "Nouvel onglet", url: startUrl }]);
   const [activeTabId, setActiveTabId] = useState("tab-1");
   const [address, setAddress] = useState(startUrl);
+  const [previewError, setPreviewError] = useState('');
+  const [missingProject, setMissingProject] = useState(false);
+  const [reference, setReference] = useState({ key: '', image: '' });
+  const [sessionSearch, setSessionSearch] = useState('');
+  const [switching, setSwitching] = useState(false);
   const [mode, setMode] = useState("browse");
   const [inspectEnabled, setInspectEnabled] = useState(false);
   const [attached, setAttached] = useState(false);
@@ -643,14 +753,22 @@ export default function App() {
   const [cloneReferencePath, setCloneReferencePath] = useState("");
   const [cloneReferenceImage, setCloneReferenceImage] = useState<string | null>(null);
   const [cloneTargetTech, setCloneTargetTech] = useState("html-css");
+  const [newProjectOpen, setNewProjectOpen] = useState(false);
+  const [newProjectName, setNewProjectName] = useState("");
+  const [newProjectTemplate, setNewProjectTemplate] = useState("html-css");
+  const [newProjectRoot, setNewProjectRoot] = useState("");
+  const [newProjectCreating, setNewProjectCreating] = useState(false);
   const [projectFiles, setProjectFiles] = useState<string[]>([]);
   const [fileFilter, setFileFilter] = useState("");
+  const [expandedFolders, setExpandedFolders] = useState<Set<string>>(new Set());
   const [viewportPreset, setViewportPreset] = useState("desktop");
   const [landscape, setLandscape] = useState(false);
   const [previewZoom, setPreviewZoom] = useState<number | null>(null);
-  const [previewArea, setPreviewArea] = useState({ width: 0, height: 0 });
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [showAgentLog, setShowAgentLog] = useState(false);
+  const [projectRevision, setProjectRevision] = useState(0);
+  const instructionInputRef = useRef<HTMLTextAreaElement | null>(null);
 
   const webviewRef = useRef<any>(null);
   const mainWebviewIdRef = useRef<number | null>(null);
@@ -660,12 +778,12 @@ export default function App() {
   const cloneOpenRef = useRef(cloneOpen);
   const agentRequestRef = useRef<string | null>(null);
   const agentTranscriptRef = useRef<HTMLDivElement | null>(null);
-  const previewAreaRef = useRef<HTMLDivElement | null>(null);
   const testsRequestRef = useRef<string | null>(null);
   const tabsRef = useRef(tabs);
   const infoLoadedRef = useRef(false);
   const patchTimerRef = useRef<number | null>(null);
   const activeSessionIdRef = useRef<number | null>(null);
+  const agentRunningRef = useRef(false);
   const queueRef = useRef<QueuedInstruction[]>([]);
   const sendToAgentRef = useRef<
     ((options?: { instructionOverride?: string; visualEdits?: EditRecord[]; designContextOverride?: string; fromQueue?: boolean }) => Promise<void>) | null
@@ -680,7 +798,15 @@ export default function App() {
   useEffect(() => {
     const node = agentTranscriptRef.current;
     if (node) node.scrollTop = node.scrollHeight;
-  }, [traceEvents, agentOutput, agentRunning]);
+  }, [traceEvents, agentOutput, agentRunning, sessionMessages]);
+
+  useEffect(() => {
+    const el = instructionInputRef.current;
+    if (!el) return;
+    el.style.height = "auto";
+    const next = Math.min(Math.max(el.scrollHeight, 64), 220);
+    el.style.height = `${next}px`;
+  }, [instruction]);
   tabsRef.current = tabs;
 
   useEffect(() => {
@@ -740,18 +866,29 @@ export default function App() {
     setQueuedMessages([]);
   }, []);
 
-  const activeTab = tabs.find((tab) => tab.id === activeTabId) ?? tabs[0];
-  const api = typeof window !== "undefined" ? window.sourceBrowser : undefined;
-
-  useEffect(() => {
-    const element = previewAreaRef.current;
-    if (!element) return;
-    const update = () => setPreviewArea({ width: element.clientWidth, height: element.clientHeight });
-    update();
-    const observer = new ResizeObserver(update);
-    observer.observe(element);
-    return () => observer.disconnect();
+  const launchNextQueued = useCallback(() => {
+    const next = queueRef.current.shift();
+    if (!next) return;
+    setQueuedMessages([...queueRef.current]);
+    window.setTimeout(() => {
+      void sendToAgentRef.current?.({
+        instructionOverride: next.instruction,
+        designContextOverride: next.designContext,
+        visualEdits: next.visualEdits,
+        fromQueue: true,
+      });
+    }, 150);
   }, []);
+
+  const activeTab = tabs.find((tab) => tab.id === activeTabId) ?? tabs[0];
+  const referenceKey = JSON.stringify([activeSessionId, activeTab.url, viewportPreset, landscape, previewZoom]);
+  const before = reference.key === referenceKey ? reference.image : '';
+  const captureBefore = async () => {
+    const image = await webviewRef.current.capturePage();
+    if (image.isEmpty()) throw new Error('Capture vide');
+    setReference({key: referenceKey, image: image.toDataURL()});
+  };
+  const api = typeof window !== "undefined" ? window.sourceBrowser : undefined;
 
   useEffect(() => {
     if (!api) return;
@@ -819,9 +956,32 @@ export default function App() {
   }, [api]);
 
   const openAgentSession = async (sessionId: number) => {
-    if (!api || agentRunning) return;
+    if (!api || agentRunningRef.current || switching) return;
+    setSwitching(true);
     try {
       const result = await api.agentSessionSelect(sessionId);
+      setMissingProject(!!result.missingProject);
+      if (result.missingProject) {
+        setProjectFiles([]);
+        setProject(null);
+      } else if (result.projectRoot) {
+        const [switched, files] = await Promise.all([api.detectProject(), api.projectFiles()]);
+        applyProjectPayload({...switched, files: files.files});
+      }
+      setSessionSearch('');
+      setSelection(null);
+      setEdits([...result.edits].reverse());
+      setPreviewError(result.missingProject ? 'Le dossier de cette conversation est introuvable. Rétablissez-le puis réessayez.' : '');
+      const restoredTab: BrowserTab = {
+        id: result.tabId || `tab-session-${result.sessionId}`,
+        title: result.title || "Conversation",
+        url: result.url || 'about:blank',
+        projectRoot: result.projectRoot ?? project?.projectRoot,
+        sessionId: result.sessionId,
+      };
+      setTabs([restoredTab]);
+      setActiveTabId(restoredTab.id);
+      setAddress(result.url || '');
       setActiveSessionId(result.sessionId);
       setAgentSessions(result.sessions);
       setSessionMessages(result.messages);
@@ -838,13 +998,26 @@ export default function App() {
       }
     } catch (err) {
       setError(errorMessage(err));
+    } finally {
+      setSwitching(false);
     }
   };
 
   const newAgentConversation = async () => {
     if (!api || agentRunning) return;
     try {
-      const result = await api.agentSessionNew();
+      const current = tabsRef.current.find((tab) => tab.id === activeTabIdRef.current);
+      const result = await api.agentSessionNew({
+        title: current?.title || "Nouvelle conversation",
+        url: '',
+        tabId: current?.id || null,
+      });
+      const activeId = activeTabIdRef.current;
+      setTabs((prev) => prev.map((tab) => tab.id === activeId ? {
+        ...tab,
+        sessionId: result.sessionId,
+        projectRoot: result.projectRoot ?? tab.projectRoot ?? project?.projectRoot,
+      } : tab));
       setActiveSessionId(result.sessionId);
       setAgentSessions(result.sessions);
       setSessionMessages([]);
@@ -864,6 +1037,7 @@ export default function App() {
     async (requestId: string | null, result: { ok: boolean; code?: number; canceled?: boolean; timedOut?: boolean }) => {
       if (!requestId || requestId !== agentRequestRef.current) return;
       agentRequestRef.current = null;
+      agentRunningRef.current = false;
       setAgentRunning(false);
       setAgentStopping(false);
       const canceled = Boolean(result.canceled);
@@ -892,22 +1066,9 @@ export default function App() {
           // en cas d'échec de synchronisation, le transcript courant reste affiché
         }
       }
-      if (!canceled) {
-        const next = queueRef.current.shift();
-        if (next) {
-          setQueuedMessages([...queueRef.current]);
-          window.setTimeout(() => {
-            void sendToAgentRef.current?.({
-              instructionOverride: next.instruction,
-              designContextOverride: next.designContext,
-              visualEdits: next.visualEdits,
-              fromQueue: true,
-            });
-          }, 200);
-        }
-      }
+      launchNextQueued();
     },
-    [api, refreshHistory, refreshAgentSessions],
+    [api, refreshHistory, refreshAgentSessions, launchNextQueued],
   );
 
   useEffect(() => {
@@ -965,6 +1126,8 @@ export default function App() {
       }),
       api.onPreviewPatched((payload) => {
         if (!payload.files?.length) return;
+        api.projectFiles().then((next) => { if (!cancelled) setProjectFiles(next.files ?? []); }).catch(() => undefined);
+        setProjectRevision((value) => value + 1);
         const files = payload.files;
         const names = files.slice(0, 3).join(", ");
         const suffix = files.length > 3 ? ` +${files.length - 3}` : "";
@@ -1003,6 +1166,7 @@ export default function App() {
         if (cancelled) return;
         setInfo(appInfo);
         setProject(projectInfo);
+        setTabs((prev) => prev.map((tab, index) => index === 0 && !tab.projectRoot ? { ...tab, projectRoot: projectInfo.projectRoot, sessionId: sessionsInfo.currentSessionId } : tab));
         setSkills(skillsInfo.skills);
         setSkillsDir(skillsInfo.skillsDir);
         setAgents(agentInfo.agents);
@@ -1033,8 +1197,12 @@ export default function App() {
     const onDomReady = async () => {
       try {
         const id = view.getWebContentsId();
+        if (!id) return;
         mainWebviewIdRef.current = id;
         await api?.attachWebview(id);
+        if (view !== webviewRef.current) return;
+        await api?.setActiveWebview(id);
+        view.setZoomFactor(desktopZoomRef.current);
         setAttached(true);
         if (!cloneOpenRef.current && ((modeRef.current !== "browse" && modeRef.current !== "flutter") || inspectEnabledRef.current)) {
           await api?.inspectEnable();
@@ -1046,13 +1214,15 @@ export default function App() {
     };
 
     const syncTab = (url: string, title?: string) => {
+      if (view !== webviewRef.current) return;
+      setPreviewError('');
       const activeId = activeTabIdRef.current;
       setTabs((prev) =>
         prev.map((tab) =>
           tab.id === activeId ? { ...tab, url: url || tab.url, title: title?.trim() || tab.title } : tab,
         ),
       );
-      if (url) setAddress(url);
+      if (url) setAddress(url === 'about:blank' ? '' : url);
       setNetworkEntries((prev) => {
         const next = [...prev, { url, title: title ?? "", ts: Date.now() }];
         return next.slice(-100);
@@ -1073,17 +1243,43 @@ export default function App() {
       });
     };
 
-    view.addEventListener("dom-ready", onDomReady);
+    let attachedOnce = false;
+    const tryAttach = () => {
+      if (attachedOnce) return;
+      try {
+        const id = typeof view.getWebContentsId === "function" ? view.getWebContentsId() : 0;
+        if (id > 0) {
+          attachedOnce = true;
+          void onDomReady();
+        }
+      } catch {
+        // le webview n'est pas encore prêt
+      }
+    };
+    const onReadyEvent = () => {
+      attachedOnce = true;
+      void onDomReady();
+    };
+    view.addEventListener("dom-ready", onReadyEvent);
+    tryAttach();
+    const attachRetry = window.setInterval(tryAttach, 200);
+    const onFailed = (event: any) => {
+      if (event.isMainFrame === false || event.errorCode === -3 || view !== webviewRef.current) return;
+      setPreviewError(event.validatedURL?.startsWith('file:') ? 'Le fichier de cette interface a été déplacé ou supprimé.' : 'La page ne répond pas. Vérifiez l’adresse ou démarrez le serveur du projet.');
+    };
+    view.addEventListener('did-fail-load', onFailed);
     view.addEventListener("did-navigate", onNavigate);
     view.addEventListener("did-navigate-in-page", onInPage);
     view.addEventListener("page-title-updated", onTitle);
     return () => {
-      view.removeEventListener("dom-ready", onDomReady);
+      window.clearInterval(attachRetry);
+      view.removeEventListener('did-fail-load', onFailed);
+      view.removeEventListener("dom-ready", onReadyEvent);
       view.removeEventListener("did-navigate", onNavigate);
       view.removeEventListener("did-navigate-in-page", onInPage);
       view.removeEventListener("page-title-updated", onTitle);
     };
-  }, [api]);
+  }, [api, activeTabId]);
 
   useEffect(() => {
     if (!api) return;
@@ -1234,70 +1430,232 @@ export default function App() {
     setTabs((prev) => prev.map((tab) => (tab.id === activeId ? { ...tab, url } : tab)));
   };
 
-  const addTab = () => {
-    const id = `tab-${Date.now()}`;
-    const tab: BrowserTab = { id, title: "Nouvel onglet", url: startUrl };
-    setTabs((prev) => [...prev, tab]);
-    setActiveTabId(id);
-    setAddress(tab.url);
+  const applyProjectPayload = (result: {
+    projectRoot: string;
+    framework: string;
+    defaultTestCommand: string;
+    files: string[];
+    project?: ProjectInfo;
+  }) => {
+    setMissingProject(false);
+    setPreviewError('');
+    setEdits([]);
+    setConsoleEntries([]);
+    setNetworkEntries([]);
+    setFileFilter('');
+    setProject(result.project ?? {
+      projectRoot: result.projectRoot,
+      framework: result.framework,
+      defaultTestCommand: result.defaultTestCommand,
+    });
+    setProjectFiles(result.files ?? []);
+    setTestCommand(result.defaultTestCommand);
+    setInfo((prev) => (prev ? { ...prev, projectRoot: result.projectRoot } : prev));
+    setGitResult(null);
+    setManualSkillIds([]);
+    setSkillContent(null);
+    setContextFiles([]);
+    setComposerMenu(null);
     setSelection(null);
   };
 
+  const activateTab = async (tab: BrowserTab) => {
+    if (!api) return;
+    const currentRoot = project?.projectRoot ?? info?.projectRoot;
+    if (tab.projectRoot && currentRoot && tab.projectRoot !== currentRoot) {
+      const switched = await api.switchProject({ projectRoot: tab.projectRoot });
+      applyProjectPayload(switched);
+    }
+    if (tab.sessionId) {
+      const result = await api.agentSessionSelect(tab.sessionId);
+      setEdits([...result.edits].reverse());
+      setActiveSessionId(result.sessionId);
+      setAgentSessions(result.sessions ?? []);
+      setSessionMessages(result.messages ?? []);
+      setAgentOutput("");
+      setTraceEvents([]);
+      setAgentMeta(null);
+      setDesignContextPrompt("");
+      clearQueuedInstructions();
+      setError(null);
+    }
+  };
+
+  const addTab = async () => {
+    if (agentRunning) {
+      setError("Arrêtez l'agent avant d'ouvrir un nouvel onglet.");
+      return;
+    }
+    const id = `tab-${Date.now()}`;
+    const currentRoot = project?.projectRoot ?? info?.projectRoot;
+    if (!api) {
+      const tab: BrowserTab = { id, title: "Nouvel onglet", url: startUrl, projectRoot: currentRoot };
+      setTabs((prev) => [...prev, tab]);
+      setActiveTabId(id);
+      setAddress(tab.url);
+      return;
+    }
+    try {
+      const result = await api.agentSessionNew({ title: "Nouvel onglet", url: startUrl, tabId: id });
+      const tab: BrowserTab = {
+        id, title: "Nouvel onglet", url: startUrl,
+        projectRoot: result.projectRoot ?? currentRoot,
+        sessionId: result.sessionId,
+      };
+      setTabs((prev) => [...prev, tab]);
+      setActiveTabId(id);
+      setAddress(tab.url);
+      setActiveSessionId(result.sessionId);
+      setAgentSessions(result.sessions ?? []);
+      setSessionMessages([]);
+      setAgentOutput("");
+      setTraceEvents([]);
+      setAgentMeta(null);
+      setSelection(null);
+      setError(null);
+    } catch (err) {
+      setError(errorMessage(err));
+    }
+  };
+
   const closeTab = (id: string) => {
-    setTabs((prev) => {
-      if (prev.length === 1) return prev;
-      const next = prev.filter((tab) => tab.id !== id);
-      if (id === activeTabIdRef.current) {
-        const fallback = next[next.length - 1];
-        setActiveTabId(fallback.id);
-        setAddress(fallback.url);
-      }
-      return next;
-    });
+    if (agentRunning) return;
+    const current = tabsRef.current;
+    if (current.length === 1) return;
+    const next = current.filter((tab) => tab.id !== id);
+    setTabs(next);
+    if (id === activeTabIdRef.current) {
+      const fallback = next[next.length - 1];
+      setActiveTabId(fallback.id);
+      setAddress(fallback.url);
+      setSelection(null);
+      void activateTab(fallback).catch((err) => setError(errorMessage(err)));
+    }
   };
 
   const selectTab = (id: string) => {
+    if (agentRunning) return;
     const tab = tabsRef.current.find((item) => item.id === id);
     if (!tab) return;
     setActiveTabId(id);
     setAddress(tab.url);
+    setSelection(null);
+    void activateTab(tab).catch((err) => setError(errorMessage(err)));
   };
 
   const chooseProject = async () => {
-    if (!api) return;
+    if (!api || agentRunning) return;
     try {
       const result = await api.chooseProject();
       if (result.canceled || !result.projectRoot) return;
-      const projectInfo = await api.detectProject();
-      const files = await api.projectFiles();
-      setProject(projectInfo);
-      setProjectFiles(files.files);
-      setTestCommand(projectInfo.defaultTestCommand);
-      setInfo((prev) => (prev ? { ...prev, projectRoot: result.projectRoot! } : prev));
-      setGitResult(null);
-      setManualSkillIds([]);
-      setSkillContent(null);
-      setContextFiles([]);
-      setComposerMenu(null);
+      applyProjectPayload({
+        projectRoot: result.projectRoot,
+        framework: result.framework ?? "unknown",
+        defaultTestCommand: result.defaultTestCommand ?? "npm test",
+        files: result.files ?? [],
+      });
+      const newTabId = `tab-${Date.now()}`;
+      const selectedTab: BrowserTab = {
+        id: newTabId,
+        title: basename(result.projectRoot),
+        url: result.entryUrl || 'about:blank',
+        projectRoot: result.projectRoot,
+        sessionId: result.sessionId ?? null,
+      };
+      setTabs([selectedTab]);
+      setActiveTabId(newTabId);
+      setAddress(selectedTab.url);
+      if (result.sessionId) {
+        setActiveSessionId(result.sessionId);
+        setAgentSessions(result.sessions ?? []);
+        setSessionMessages([]);
+        setAgentOutput("");
+        setTraceEvents([]);
+        setAgentMeta(null);
+      }
       refreshHistory();
     } catch (err) {
       setError(errorMessage(err));
     }
   };
 
+  const openNewProjectModal = async () => {
+    setNewProjectName("");
+    setNewProjectTemplate("html-css");
+    try {
+      const result = await api?.projectDefaultRoot();
+      setNewProjectRoot(result?.projectsRoot ?? "");
+    } catch {
+      setNewProjectRoot("");
+    }
+    setNewProjectOpen(true);
+  };
+
+  const chooseProjectWorkspace = async () => {
+    if (!api) return;
+    try {
+      const result = await api.projectPickDirectory({ defaultPath: newProjectRoot || undefined });
+      if (!result.canceled && result.path) setNewProjectRoot(result.path);
+    } catch (err) {
+      setError(errorMessage(err));
+    }
+  };
+
+  const createNewProject = async () => {
+    if (!api || !newProjectName.trim()) {
+      setError("Saisissez un nom de projet.");
+      return;
+    }
+    setNewProjectCreating(true);
+    setError(null);
+    try {
+      const tabId = `tab-${Date.now()}`;
+      const result = await api.createProject({
+        name: newProjectName.trim(),
+        template: newProjectTemplate,
+        parentDir: newProjectRoot || undefined,
+        tabId,
+      });
+      const tab: BrowserTab = {
+        id: tabId,
+        title: result.name ?? newProjectName.trim(),
+        url: result.entryUrl || startUrl,
+        projectRoot: result.projectRoot,
+        sessionId: result.sessionId,
+      };
+      applyProjectPayload(result);
+      setTabs([tab]);
+      setActiveTabId(tabId);
+      setAddress(tab.url);
+      setActiveSessionId(result.sessionId);
+      setAgentSessions(result.sessions ?? []);
+      setSessionMessages([]);
+      setAgentOutput("");
+      setTraceEvents([]);
+      setAgentMeta(null);
+      setNewProjectOpen(false);
+      refreshHistory();
+    } catch (err) {
+      setError(errorMessage(err));
+    } finally {
+      setNewProjectCreating(false);
+    }
+  };
+
   const applyStyle = async (property: string, value: string) => {
     if (!api || !selection?.context.selector || !value.trim()) return;
     try {
+      if (!before) await captureBefore().catch(() => undefined);
       await api.applyStyle({ selector: selection.context.selector, property, value: value.trim() });
     } catch (err) {
       setError(errorMessage(err));
     }
   };
 
-  const sendToAgent = async (options?: { instructionOverride?: string; visualEdits?: EditRecord[]; designContextOverride?: string; fromQueue?: boolean }) => {
+  const sendToAgent = async (options?: { instructionOverride?: string; visualEdits?: EditRecord[]; designContextOverride?: string; fromQueue?: boolean; skipSelection?: boolean }) => {
     if (!api) return;
     const overrideText = options?.instructionOverride?.trim() ?? "";
-    if (agentRunning && !options?.fromQueue) {
+    if (agentRunningRef.current && !options?.fromQueue) {
       const queuedText = overrideText || instruction.trim();
       if (!queuedText) {
         setError("Saisissez une instruction à ajouter à la file d'attente.");
@@ -1313,15 +1671,16 @@ export default function App() {
       setError(null);
       return;
     }
-    if (agentRunning) return;
-    const selectionElements = selection?.elements?.length ? selection.elements : selection?.context ? [selection.context] : [];
+    if (agentRunningRef.current) return;
+    const activeSelection = options?.skipSelection ? null : selection;
+    const selectionElements = activeSelection?.elements?.length ? activeSelection.elements : activeSelection?.context ? [activeSelection.context] : [];
     const task =
       overrideText ||
       instruction.trim() ||
-      (selection?.context
+      (activeSelection?.context
         ? selectionElements.length > 1
           ? `Analyse et améliore les ${selectionElements.length} éléments sélectionnés (${selectionElements.map((element) => `${element.tag} ${element.selector}`).join(", ")}) en respectant les compétences sélectionnées.`
-          : `Analyse et améliore l'élément ${selection.context.tag} (${selection.context.selector}) en respectant les compétences sélectionnées.`
+          : `Analyse et améliore l'élément ${activeSelection.context.tag} (${activeSelection.context.selector}) en respectant les compétences sélectionnées.`
         : "");
     if (!task) {
       setError("Saisissez une instruction ou sélectionnez un élément dans la page.");
@@ -1344,15 +1703,19 @@ export default function App() {
     if (!options?.fromQueue) setInstruction("");
     const requestId = createRequestId();
     agentRequestRef.current = requestId;
+    agentRunningRef.current = true;
     setAgentRunning(true);
     setAgentOutput("");
     setTraceEvents([]);
     setAgentMeta({ agent, model, mode, skills: agentSkills.length });
-    const pendingDesignContext = options?.designContextOverride ?? designContextPrompt;
+    const cloneContext = cloneOpen
+      ? `[Contexte Clone Studio]\nSource de référence: ${cloneSourceType} (${cloneReferencePath || cloneReferenceUrl || "référence"})\nTechnologie cible: ${cloneTargetTech}\nProjet cible: ${project?.projectRoot ?? info?.projectRoot ?? ""}\nURL cible: ${activeTab?.url ?? startUrl}\nMission: reconstruis fidèlement l'interface de la référence dans le projet cible. Crée réellement les fichiers (HTML/CSS/JS ou composants) et l'architecture nécessaires, puis vérifie le rendu. Ne te limite pas à une analyse. Télécharge toutes les ressources (CSS, JS, images, polices, vendor) directement dans le dossier du projet cible, par exemple assets/. N'utilise jamais /tmp ni un chemin externe au projet.`
+      : "";
+    const pendingDesignContext = options?.designContextOverride ?? (designContextPrompt ? `${designContextPrompt}\n${cloneContext}` : cloneContext);
     const payload = {
       agent,
       instruction: task,
-      context: selection?.context ?? null,
+      context: activeSelection?.context ?? null,
       elements: selectionElements,
       skills: agentSkills,
       files: contextFiles,
@@ -1361,6 +1724,8 @@ export default function App() {
       mode,
       requestId,
       designContext: pendingDesignContext,
+      tabUrl: activeTab?.url || address,
+      tabTitle: activeTab?.title || "",
     };
     try {
       const result = await api.agentSend(payload);
@@ -1373,9 +1738,11 @@ export default function App() {
       }
       if (agentRequestRef.current === requestId) {
         agentRequestRef.current = null;
+        agentRunningRef.current = false;
         setAgentRunning(false);
         setAgentStopping(false);
         setError(errorMessage(err));
+        launchNextQueued();
       }
     }
   };
@@ -1406,8 +1773,10 @@ export default function App() {
     if (!api || !agentRunning || agentStopping) return;
     const requestId = agentRequestRef.current;
     if (!requestId) {
+      agentRunningRef.current = false;
       setAgentRunning(false);
       setAgentStopping(false);
+      launchNextQueued();
       return;
     }
     setAgentStopping(true);
@@ -1524,10 +1893,58 @@ export default function App() {
   }, [manualSkillIds, skillResult]);
 
   const filteredFiles = useMemo(() => {
-    if (!fileFilter.trim()) return projectFiles.slice(0, 300);
+    if (!fileFilter.trim()) return projectFiles;
     const needle = fileFilter.toLowerCase();
-    return projectFiles.filter((file) => file.toLowerCase().includes(needle)).slice(0, 300);
+    return projectFiles.filter((file) => file.toLowerCase().includes(needle));
   }, [fileFilter, projectFiles]);
+
+  const cloneDisplayUrl = useMemo(() => {
+    const root = project?.projectRoot ?? info?.projectRoot ?? "";
+    const reference = cloneReferenceUrl.trim();
+    const activeUrl = activeTab?.url && activeTab.url !== "about:blank" ? activeTab.url : "";
+    const isLocalActive = Boolean(activeUrl) && (
+      /^https?:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0)(:|\/|$)/i.test(activeUrl) ||
+      (root && activeUrl.startsWith(`file://${root.replace(/\\/g, "/")}`))
+    );
+    if (activeUrl && activeUrl !== reference && isLocalActive) return activeUrl;
+    if (root) {
+      const entry = projectFiles.find((file) => /^index\.html?$/i.test(file))
+        ?? projectFiles.find((file) => /\.html?$/i.test(file));
+      if (entry) return localProjectFileUrl(root, entry);
+    }
+    return activeUrl && activeUrl !== reference ? activeUrl : "";
+  }, [activeTab?.url, cloneReferenceUrl, info?.projectRoot, project?.projectRoot, projectFiles]);
+
+  const sortedAgentSessions = useMemo(
+    () => agentSessions.filter(s => `${s.title} ${s.lastInstruction} ${s.projectRoot ?? ''}`.toLowerCase().includes(sessionSearch.toLowerCase())).sort((a, b) => {
+      const ta = new Date(a.lastMessageAt ?? a.updatedAt).getTime();
+      const tb = new Date(b.lastMessageAt ?? b.updatedAt).getTime();
+      return tb - ta || b.id - a.id;
+    }),
+    [agentSessions, sessionSearch],
+  );
+  const fileTree = useMemo(() => buildFileTree(filteredFiles), [filteredFiles]);
+  useEffect(() => {
+    setExpandedFolders(new Set(collectFolders(fileTree)));
+  }, [fileTree]);
+
+  const toggleFolder = (path: string) => {
+    setExpandedFolders((prev) => {
+      const next = new Set(prev);
+      if (next.has(path)) next.delete(path);
+      else next.add(path);
+      return next;
+    });
+  };
+
+  const openProjectFile = (file: string) => {
+    const root = project?.projectRoot ?? info?.projectRoot;
+    if (!root) return;
+    const url = localProjectFileUrl(root, file);
+    const activeId = activeTabIdRef.current;
+    setTabs((prev) => prev.map((tab) => tab.id === activeId ? { ...tab, url, title: basename(file) } : tab));
+    setAddress(url);
+  };
 
   const activePreset = VIEWPORT_PRESETS[viewportPreset];
   const deviceSize = activePreset
@@ -1535,10 +1952,15 @@ export default function App() {
       ? { width: activePreset.height, height: activePreset.width }
       : { width: activePreset.width, height: activePreset.height }
     : null;
-  const fitScale = deviceSize
-    ? Math.max(0.2, Math.min(1, (previewArea.width - 32) / deviceSize.width, (previewArea.height - 32) / deviceSize.height))
-    : 1;
-  const previewScale = deviceSize ? (previewZoom === null ? fitScale : previewZoom / 100) : 1;
+  // Rendu 1:1 par défaut : réduire un <webview> par transform: scale() force
+  // une rastérisation puis un étirement bitmap, ce qui rend l'interface floue.
+  const previewScale = (previewZoom ?? 100) / 100;
+  const desktopZoomRef = useRef(1);
+  desktopZoomRef.current = deviceSize ? 1 : previewScale;
+  useEffect(() => {
+    if (!attached) return;
+    try { webviewRef.current?.setZoomFactor(desktopZoomRef.current); } catch { /* dom-ready */ }
+  }, [attached, previewScale, viewportPreset]);
   const previewZoomPercent = Math.round(previewScale * 100);
   const context: ElementContext | null = selection?.context ?? null;
   const selectedElements = selection?.elements?.length ? selection.elements : context ? [context] : [];
@@ -1577,7 +1999,8 @@ export default function App() {
       id: "file",
       label: "File",
       items: [
-        { label: "Nouvel onglet", onSelect: addTab },
+        { label: "Nouvel onglet", onSelect: () => { void addTab(); } },
+        { label: "Nouveau projet…", onSelect: () => { void openNewProjectModal(); } },
         { label: "Changer de projet…", onSelect: chooseProject },
         { separator: true },
         {
@@ -1613,7 +2036,7 @@ export default function App() {
         { label: bottomOpen ? "Masquer le panneau inférieur" : "Afficher le panneau inférieur", onSelect: () => setBottomOpen((prev) => !prev) },
         { separator: true },
         { label: "Zoom arrière", shortcut: "Ctrl+-", onSelect: () => changeZoom(-10) },
-        { label: "Ajuster à la fenêtre", onSelect: () => setPreviewZoom(null) },
+        { label: "Zoom 100 %", onSelect: () => setPreviewZoom(null) },
         { label: "Zoom avant", shortcut: "Ctrl++", onSelect: () => changeZoom(10) },
         { separator: true },
         { label: "Ouvrir Clone Studio", onSelect: () => { setLeftTab("clone"); setDesignOpen(false); setCloneOpen(true); } },
@@ -1711,6 +2134,7 @@ export default function App() {
           {project && <span className="rounded bg-slate-700 px-1.5 py-0.5 text-[10px] uppercase text-slate-300">{project.framework}</span>}
         </button>
 
+
         <div className="flex items-center gap-1 pl-2">
           <button type="button" title="Retour" onClick={() => webviewRef.current?.goBack()} className="rounded p-1.5 text-slate-400 hover:bg-slate-800 hover:text-slate-100">
             <ArrowLeft size={16} />
@@ -1782,7 +2206,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => changeZoom(-10)}
-            disabled={!activePreset}
+            disabled={previewZoomPercent <= 25}
             title="Zoom arrière"
             className="flex h-6 w-6 items-center justify-center rounded text-slate-400 hover:bg-slate-800 hover:text-slate-100 disabled:cursor-not-allowed disabled:opacity-30"
           >
@@ -1791,8 +2215,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => setPreviewZoom(null)}
-            disabled={!activePreset}
-            title="Ajuster à la fenêtre"
+            title="Zoom 100 % — rendu net natif"
             className="min-w-10 rounded px-1 py-0.5 text-[10px] text-slate-300 hover:bg-slate-800 hover:text-slate-100 disabled:cursor-not-allowed disabled:opacity-30"
           >
             {previewZoomPercent}%
@@ -1800,7 +2223,7 @@ export default function App() {
           <button
             type="button"
             onClick={() => changeZoom(10)}
-            disabled={!activePreset}
+            disabled={previewZoomPercent >= 200}
             title="Zoom avant"
             className="flex h-6 w-6 items-center justify-center rounded text-slate-400 hover:bg-slate-800 hover:text-slate-100 disabled:cursor-not-allowed disabled:opacity-30"
           >
@@ -1936,16 +2359,17 @@ export default function App() {
                           </button>
                         )}
                       </div>
-                      <div className="mt-0.5 truncate text-[10px] text-slate-500">{tab.url}</div>
+                      <div className="mt-0.5 truncate text-[10px] text-slate-500">{tab.projectRoot ? basename(tab.projectRoot) : "Projet courant"} · {tab.url}</div>
                     </div>
                   ))}
                   <button
                     type="button"
-                    onClick={addTab}
+                    onClick={() => { void addTab(); }}
                     className="flex w-full items-center justify-center gap-1 rounded-md border border-dashed border-slate-700 py-1.5 text-slate-400 hover:border-sky-500/60 hover:text-sky-300"
                   >
                     <Plus size={12} /> Nouvel onglet
                   </button>
+
                 </div>
               )}
 
@@ -1972,13 +2396,12 @@ export default function App() {
                     placeholder="Filtrer les fichiers…"
                     className="w-full rounded border border-slate-700 bg-slate-900 px-2 py-1 text-[11px] text-slate-200 outline-none focus:border-sky-500/60"
                   />
-                  <div className="mono space-y-0.5 text-[10px] text-slate-400">
-                    {filteredFiles.map((file) => (
-                      <div key={file} className="truncate rounded px-1 py-0.5 hover:bg-slate-800 hover:text-slate-200" title={file}>
-                        {file}
-                      </div>
-                    ))}
-                    {!filteredFiles.length && <div className="p-2 text-slate-600">Aucun fichier</div>}
+                  <div className="mono text-[10px] text-slate-400">
+                    {filteredFiles.length ? (
+                      <FileTree nodes={fileTree} expanded={expandedFolders} onToggle={toggleFolder} onOpen={openProjectFile} />
+                    ) : (
+                      <div className="p-2 text-slate-600">Aucun fichier</div>
+                    )}
                   </div>
                 </div>
               )}
@@ -2090,7 +2513,7 @@ export default function App() {
                   </button>
 
                   <div className="rounded border border-slate-800 bg-slate-900/40 p-2 text-[10px] leading-relaxed text-slate-500">
-                    L'intégration durable automatisée s'applique aux sources HTML et templates (static, django). React, Tailwind et Flutter exportent du code sans écriture source. Les actions sans API existante restent « À connecter ».
+                    L'intégration durable automatisée s'applique aux sources HTML et templates (static, django). Chaque widget créé génère aussi son dossier dédié dans {"widgets/<nom-id>"} (widget.html, widget.css, widget.js, widget.json). React, Tailwind et Flutter exportent du code sans écriture source. Les actions sans API existante restent « À connecter ».
                   </div>
                 </div>
               )}
@@ -2203,41 +2626,50 @@ export default function App() {
         />
 
         <main className="relative flex min-w-0 flex-1 flex-col">
-          <div ref={previewAreaRef} className="relative flex min-h-0 flex-1 items-center justify-center overflow-hidden bg-[#111c33] p-2">
-            <div
-              className={`relative overflow-hidden ${
-                activePreset ? "shrink-0 rounded-lg border border-slate-700 shadow-2xl" : "h-full w-full"
-              }`}
-              style={
-                deviceSize
-                  ? { width: deviceSize.width * previewScale, height: deviceSize.height * previewScale }
-                  : { width: "100%", height: "100%" }
-              }
-            >
-              <div
-                style={
-                  deviceSize
-                    ? {
-                        position: "absolute",
-                        left: 0,
-                        top: 0,
-                        width: deviceSize.width,
-                        height: deviceSize.height,
-                        transform: `scale(${previewScale})`,
-                        transformOrigin: "top left",
-                      }
-                    : { width: "100%", height: "100%" }
-                }
-              >
-                <Webview
-                  ref={webviewRef}
-                  src={activeTab?.url}
-                  partition="persist:source-browser"
-                  className="h-full w-full"
-                  style={deviceSize ? { width: deviceSize.width, height: deviceSize.height, borderRadius: 6 } : { width: "100%", height: "100%" }}
-                />
+          <div className="relative min-h-0 flex-1 overflow-hidden bg-[#111c33]">
+            <div className="h-full w-full overflow-auto p-2">
+              <div className={`flex items-center justify-center ${deviceSize ? "h-max min-h-full w-max min-w-full" : "h-full w-full"}`}>
+                <div
+                  className={`relative overflow-hidden ${
+                    activePreset ? "shrink-0 rounded-lg border border-slate-700 shadow-2xl" : "h-full w-full"
+                  }`}
+                  style={
+                    deviceSize
+                      ? { width: deviceSize.width * previewScale, height: deviceSize.height * previewScale }
+                      : { width: "100%", height: "100%" }
+                  }
+                >
+                  <div
+                    style={
+                      deviceSize
+                        ? {
+                            position: "absolute",
+                            left: 0,
+                            top: 0,
+                            width: deviceSize.width,
+                            height: deviceSize.height,
+                            ...(previewScale === 1
+                              ? {}
+                              : { transform: `scale(${previewScale})`, transformOrigin: "top left" }),
+                          }
+                        : { width: "100%", height: "100%" }
+                    }
+                  >
+                    <Webview
+                      key={activeTabId}
+                      ref={webviewRef}
+                      src={activeTab?.url}
+                      partition="persist:source-browser"
+                      className="h-full w-full"
+                      style={deviceSize ? { width: deviceSize.width, height: deviceSize.height, borderRadius: 6 } : { width: "100%", height: "100%" }}
+                    />
+                  </div>
+                </div>
               </div>
             </div>
+            <PreviewTools session={activeSessionId} view={webviewRef} url={activeTab.url} edits={edits}
+              error={previewError} before={before} capture={captureBefore} onFiles={() => setLeftTab('files')}
+              onRetry={() => { if (missingProject && activeSessionId) void openAgentSession(activeSessionId); else webviewRef.current?.reload(); }} />
             {inspectEnabled && (
               <div className="pointer-events-none absolute left-1/2 top-3 z-10 -translate-x-1/2 rounded-full border border-orange-400/50 bg-slate-950/90 px-3 py-1 text-[11px] text-orange-200 shadow-lg">
                 Inspection active — cliquez pour ajouter ou retirer un élément (Échap = quitter)
@@ -2267,21 +2699,13 @@ export default function App() {
               referencePath={cloneReferencePath}
               referenceImage={cloneReferenceImage}
               targetTech={cloneTargetTech}
-              targetUrl={activeTab?.url ?? startUrl}
+              targetUrl={cloneDisplayUrl}
+              refreshKey={projectRevision}
               deviceSize={deviceSize}
               viewportLabel={activePreset ? `${deviceSize?.width}×${deviceSize?.height}` : "Desktop"}
               inspectEnabled={inspectEnabled}
               onTargetReady={activateCloneTarget}
               onClose={closeCloneStudio}
-              onSendToAgent={(task) => {
-                if (agentRunning) {
-                  setError("Un agent est déjà en cours d'exécution. Arrêtez-le avant d'envoyer la mission Clone Studio.");
-                  return;
-                }
-                setInstruction(task);
-                closeCloneStudio();
-                void sendToAgent({ instructionOverride: task });
-              }}
             />
           )}
 
@@ -2568,7 +2992,7 @@ export default function App() {
             </div>
           </div>
 
-          <div className="min-h-0 flex-1 overflow-y-auto p-3 text-xs">
+          <div className="min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden p-3 text-xs">
             <section className="mb-4 rounded-lg border border-slate-800 bg-slate-900/40 p-2">
               <div className="mb-1.5 flex items-center justify-between gap-2">
                 <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wide text-slate-500">
@@ -2740,11 +3164,11 @@ export default function App() {
                   <div className="flex items-center gap-1.5 text-[10px] font-semibold uppercase tracking-wide text-slate-500">
                     <History size={12} /> Sessions existantes
                   </div>
-                  <span className="text-[9px] text-slate-600">{agentSessions.length} conversation(s)</span>
+                  <span className="text-[9px] text-slate-600">{sortedAgentSessions.length} conversation(s)</span>
                 </div>
                 {agentSessions.length ? (
                   <div className="space-y-1.5">
-                    {agentSessions.map((session) => (
+                    {sortedAgentSessions.map((session) => (
                       <button
                         key={session.id}
                         type="button"
@@ -2779,19 +3203,23 @@ export default function App() {
                 )}
               </section>
             ) : (
-              <div ref={agentTranscriptRef} className="max-h-80 min-h-12 space-y-2 overflow-y-auto pr-1">
+              <div ref={agentTranscriptRef} className="agent-chat min-w-0 space-y-4 overflow-x-hidden pr-1">
                 {sessionMessages.length > 0 && (
-                  <div className="space-y-2">
+                  <div className="space-y-4">
                     {sessionMessages.map((message) => (
-                      <div key={message.id} className="rounded-lg border border-slate-800 bg-slate-900/40 p-2">
-                        <div className="flex items-center justify-between gap-2 text-[9px] text-slate-500">
-                          <span>{AGENT_LABELS[message.agent] ?? message.agent} · {message.status}</span>
+                      <div key={message.id} className="space-y-1.5 border-b border-slate-800/80 pb-3">
+                        <div className="flex items-center justify-between gap-2 text-[10px] text-slate-500">
+                          <span className="font-semibold text-slate-400">Vous</span>
                           <span>{formatSessionDate(message.createdAt)}</span>
                         </div>
-                        <div className="mt-1 whitespace-pre-wrap break-words text-[11px] text-slate-200">{message.instruction}</div>
+                        <div className="whitespace-pre-wrap break-words text-[12px] leading-relaxed text-slate-100">{message.instruction}</div>
                         {message.response && (
-                          <div className="mono mt-1.5 max-h-48 overflow-y-auto whitespace-pre-wrap break-words border-t border-slate-800 pt-1.5 text-[10px] text-slate-300">
-                            {message.response}
+                          <div className="mt-2 space-y-1 border-t border-slate-800/60 pt-2">
+                            <div className="flex items-center justify-between text-[10px] text-slate-500">
+                              <span className="font-semibold text-emerald-400">{AGENT_LABELS[message.agent] ?? message.agent}</span>
+                              <span className="rounded bg-slate-800/80 px-1 py-0.5 text-[9px] text-slate-400">{message.status}</span>
+                            </div>
+                            <MarkdownContent text={message.response} />
                           </div>
                         )}
                       </div>
@@ -2804,6 +3232,8 @@ export default function App() {
                     output={agentOutput}
                     running={isRunningAgent}
                     agentLabel={AGENT_LABELS[agentMeta?.agent ?? agent] ?? agentMeta?.agent ?? agent}
+                    showLog={showAgentLog}
+                    onToggleLog={() => setShowAgentLog((prev) => !prev)}
                   />
                 )}
               </div>
@@ -2976,6 +3406,7 @@ export default function App() {
                 </div>
               )}
               <textarea
+                ref={instructionInputRef}
                 value={instruction}
                 onChange={(event) => setInstruction(event.target.value)}
                 onKeyDown={(event) => {
@@ -2985,8 +3416,8 @@ export default function App() {
                   }
                 }}
                 rows={2}
-                placeholder="Demander à l'agent…"
-                className="w-full resize-none border-0 bg-transparent px-1 pt-1 text-[11px] leading-relaxed text-slate-100 outline-none placeholder:text-slate-500"
+                placeholder="Décrivez votre modification, design ou fonctionnalité…"
+                className="w-full resize-none border-0 bg-transparent px-1 pt-1 text-[13px] leading-relaxed text-slate-100 outline-none placeholder:text-slate-500"
               />
               <div className="mt-1.5 flex flex-wrap items-center justify-between gap-2">
                 <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1">
@@ -3063,14 +3494,6 @@ export default function App() {
                   </div>
                 </div>
                 <div className="flex shrink-0 items-center gap-1">
-                  <button
-                    type="button"
-                    disabled
-                    title="Dictée non disponible"
-                    className="flex h-6 w-6 items-center justify-center rounded text-slate-600 disabled:cursor-not-allowed"
-                  >
-                    <Mic size={13} />
-                  </button>
                   {isRunningAgent && (
                     <button
                       type="button"
@@ -3126,6 +3549,58 @@ export default function App() {
           </div>
         </aside>
       </div>
+      {newProjectOpen && (
+        <div className="fixed inset-0 z-[90] flex items-center justify-center bg-slate-950/75 p-4" onClick={() => !newProjectCreating && setNewProjectOpen(false)}>
+          <div className="w-full max-w-md rounded-xl border border-slate-700 bg-[#0f172a] p-4 shadow-2xl" onClick={(event) => event.stopPropagation()}>
+            <div className="mb-3 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 text-sm font-semibold text-slate-100"><FolderOpen size={15} className="text-sky-400" /> Nouveau projet</div>
+              <button type="button" onClick={() => setNewProjectOpen(false)} disabled={newProjectCreating} className="rounded p-1 text-slate-500 hover:bg-slate-800 hover:text-slate-200"><X size={14} /></button>
+            </div>
+            <div className="space-y-3 text-xs">
+              <label className="block">
+                <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-slate-500">Nom du projet</span>
+                <input
+                  autoFocus
+                  value={newProjectName}
+                  onChange={(event) => setNewProjectName(event.target.value)}
+                  onKeyDown={(event) => { if (event.key === "Enter" && !newProjectCreating) void createNewProject(); }}
+                  placeholder="ex. nova-market"
+                  className="w-full rounded border border-slate-700 bg-slate-950 px-2 py-1.5 text-slate-100 outline-none focus:border-sky-500"
+                />
+              </label>
+              <label className="block">
+                <span className="mb-1 block text-[10px] font-semibold uppercase tracking-wide text-slate-500">Architecture</span>
+                <select
+                  value={newProjectTemplate}
+                  onChange={(event) => setNewProjectTemplate(event.target.value)}
+                  className="w-full rounded border border-slate-700 bg-slate-950 px-2 py-1.5 text-slate-100 outline-none focus:border-sky-500"
+                >
+                  <option value="html-css">HTML / CSS / JS</option>
+                  <option value="react-tailwind">React + Tailwind + Vite</option>
+                  <option value="vue">Vue + Vite</option>
+                  <option value="svelte">Svelte + Vite</option>
+                  <option value="flutter">Flutter</option>
+                </select>
+              </label>
+              <div className="rounded border border-slate-800 bg-slate-950/60 p-2 text-[10px] text-slate-500">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-semibold text-slate-400">Dossier de travail</span>
+                  <button type="button" onClick={() => { void chooseProjectWorkspace(); }} className="rounded border border-slate-700 px-2 py-1 text-[10px] text-slate-300 hover:border-sky-500/60 hover:text-sky-200">Choisir…</button>
+                </div>
+                <div className="mono mt-1 break-all">{newProjectRoot ? `${newProjectRoot}/${newProjectName.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "nom-projet"}` : "Dossier Projets de Source Browser"}</div>
+                <div className="mt-1">Sélectionnez un dossier parent ou créez-le dans le sélecteur. Un nouveau projet, une architecture et une conversation dédiés seront créés.</div>
+              </div>
+              {error && <div className="rounded border border-red-500/40 bg-red-500/10 px-2 py-1.5 text-[10px] text-red-300">{error}</div>}
+              <div className="flex justify-end gap-2 pt-1">
+                <button type="button" onClick={() => setNewProjectOpen(false)} disabled={newProjectCreating} className="rounded border border-slate-700 px-3 py-1.5 text-[11px] text-slate-300 hover:bg-slate-800 disabled:opacity-50">Annuler</button>
+                <button type="button" onClick={() => { void createNewProject(); }} disabled={newProjectCreating || !newProjectName.trim()} className="flex items-center gap-1 rounded bg-sky-600 px-3 py-1.5 text-[11px] font-medium text-white hover:bg-sky-500 disabled:cursor-not-allowed disabled:opacity-50">
+                  {newProjectCreating ? <Loader2 size={12} className="animate-spin" /> : <Plus size={12} />} Créer le projet
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
       {aboutOpen && <AboutModal info={info} onClose={() => setAboutOpen(false)} />}
     </div>
   );
@@ -3446,7 +3921,7 @@ function AgentTranscriptItem({ event }: { event: AgentTraceEvent }) {
             {status === "error" ? <span className="text-red-400">échec</span> : null}
           </div>
           {output ? (
-            <pre className="mono mt-1 max-h-40 overflow-auto whitespace-pre-wrap break-words border-l-2 border-slate-800 pl-2 text-[10px] leading-relaxed text-slate-500">
+            <pre className="mono mt-1 max-h-40 w-full max-w-full overflow-x-hidden overflow-y-auto whitespace-pre-wrap break-words [overflow-wrap:anywhere] border-l-2 border-slate-800 pl-2 text-[10px] leading-relaxed text-slate-500">
               {output}
             </pre>
           ) : null}
@@ -3576,38 +4051,69 @@ function AgentTranscript({
   output,
   running,
   agentLabel,
+  showLog = false,
+  onToggleLog,
 }: {
   events: AgentTraceEvent[];
   output: string;
   running: boolean;
   agentLabel: string;
+  showLog?: boolean;
+  onToggleLog?: () => void;
 }) {
   const visible = events.filter((event) => {
     if (event.kind === "step") return false;
     if (event.kind === "status" && event.title === "Démarrage de l'agent") return false;
     return true;
   });
-  const richEvents = visible.filter((event) => event.kind !== "status");
+  const assistantEvents = visible.filter((event) => event.kind === "assistant" || event.kind === "error");
+  const toolEvents = visible.filter((event) => event.kind !== "assistant" && event.kind !== "error" && event.kind !== "status");
   const statusEvents = visible.filter((event) => event.kind === "status");
   const rawOutput = output.trimEnd();
-  const hasAssistantText = richEvents.some(
-    (event) => (event.kind === "assistant" && Boolean(event.text || event.detail)) || event.kind === "error",
-  );
+  const hasReport = assistantEvents.length > 0 || Boolean(rawOutput);
+  const showJournal = running || !hasReport;
+  const logOpen = running || showLog;
 
   return (
-    <div className="mono space-y-2 text-[11px] leading-relaxed text-slate-200">
-      {richEvents.map((event) => (
-        <AgentTranscriptItem key={event.id} event={event} />
+    <div className="space-y-3 text-[12px] leading-relaxed text-slate-200">
+      {assistantEvents.map((event) => (
+        event.kind === "assistant" && (event.text || event.detail)
+          ? <MarkdownContent key={event.id} text={event.text ?? event.detail ?? ""} />
+          : <AgentTranscriptItem key={event.id} event={event} />
       ))}
-      {!hasAssistantText && rawOutput ? (
-        <div className="whitespace-pre-wrap break-words">{rawOutput}</div>
+      {!assistantEvents.length && rawOutput ? (
+        <MarkdownContent text={rawOutput} />
       ) : null}
-      {statusEvents.map((event) => (
-        <AgentTranscriptItem key={event.id} event={event} />
-      ))}
+
+      {showJournal && (toolEvents.length > 0 || statusEvents.length > 0) && (
+        <div className="border-t border-slate-800/80 pt-2">
+          <div className="flex items-center justify-between">
+            <button
+              type="button"
+              onClick={running ? undefined : onToggleLog}
+              className={`flex items-center gap-1.5 text-[10px] font-medium text-slate-400 ${running ? "cursor-default" : "hover:text-slate-200"}`}
+            >
+              <span>{logOpen ? "▾" : "▸"}</span>
+              <span>{running ? "Journal en cours" : "Journal technique"} ({toolEvents.length + statusEvents.length} étape(s))</span>
+            </button>
+            <span className="text-[9px] text-slate-600">Outils et contrôles</span>
+          </div>
+          {logOpen && (
+            <div className="mono mt-2 space-y-1.5 rounded-lg border border-slate-800/80 bg-slate-950/60 p-2.5 text-[11px] text-slate-400">
+              {toolEvents.map((event) => (
+                <AgentTranscriptItem key={event.id} event={event} />
+              ))}
+              {statusEvents.map((event) => (
+                <AgentTranscriptItem key={event.id} event={event} />
+              ))}
+            </div>
+          )}
+        </div>
+      )}
+
       {running ? (
-        <div className="flex items-center gap-2 text-[10px] text-slate-500">
-          <Loader2 size={11} className="animate-spin text-sky-400" />
+        <div className="flex items-center gap-2 text-[11px] text-slate-400">
+          <Loader2 size={13} className="animate-spin text-sky-400" />
           <span>{agentLabel} travaille…</span>
         </div>
       ) : null}

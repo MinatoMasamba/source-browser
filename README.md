@@ -2,6 +2,8 @@
 
 Navigateur de développement indépendant conçu pour collaborer avec les agents IA (SA_agent, OpenCode, Claude Code, Codex, Gemini CLI, DeepSeek et tout agent compatible MCP / Agent Skills).
 
+Installation complète, configuration des agents et dépannage : [`INSTALLATION.md`](INSTALLATION.md).
+
 Il réunit :
 
 - un navigateur Chromium/Electron avec onglets, navigation et Responsive Studio ;
@@ -216,6 +218,12 @@ Le manifeste généré est `packages/skills/generated/skills.index.json`.
 - Le serveur MCP (`packages/mcp-server/bin/source-mcp.mjs`) communique en stdio JSON-RPC 2.0 et se connecte au hub.
 - Outils exposés (51) : outils navigateur, inspecteur, projet, historique, git/tests, compétences, Design Library (`design_*`) et Widget Factory (`widget_list_definitions`, `widget_list_instances`, `widget_discover_actions`, `widget_create_from_description`, `widget_update_instance`, `widget_apply_instruction`, `widget_apply_effect`, `widget_remove_effect`, `widget_save_preset`, `widget_generate_code`, `widget_list_placements`, `widget_preview_placement`, `widget_commit_placement`, `widget_undo_placement`).
 - La sélection (`inspect_get_selection`) expose `context` (élément principal) et `elements` (tous les éléments sélectionnés, sans base64) ; le prompt agent inclut chaque élément avec `screenshotPath`/`hasScreenshot`, et OpenCode reçoit la capture principale via `--file` (Codex via `-i`). Dans la page, chaque clic ajoute un élément à la sélection ou retire celui déjà sélectionné ; `inspect_select` avec `additive: true` fait de même par script, tandis que `inspect_clear` vide la sélection et le hub. Les commandes agents par défaut lisent le prompt depuis le fichier temporaire via `$(cat "$PROMPT_FILE")` et les extraits `probableSource` sont plafonnés pour éviter `spawn E2BIG` sur les prompts volumineux.
+
+### Contexte unifié automatique
+
+À chaque mission, Source Browser construit un seul contexte unifié contenant l’instruction, le mode, le projet, l’historique récent, les compétences sélectionnées avec leur contenu, les éléments inspectés, les fichiers, les modifications visuelles et le contexte Design Library. Ce contexte est écrit dans un `PROMPT_FILE` temporaire puis transmis à l’agent choisi.
+
+Source Browser génère aussi une configuration MCP temporaire pour le serveur local `source-browser` et l’injecte automatiquement selon l’agent : `SA_AGENT_MCP_CONFIG` pour SA_agent, `OPENCODE_CONFIG_CONTENT` pour OpenCode, `--mcp-config` pour Claude Code, `CODEX_HOME` pour Codex et `GEMINI_CONFIG_DIR` pour Gemini CLI. Aucun fichier de configuration n’est requis dans le projet ciblé. Les fichiers temporaires sont supprimés à la fin de l’exécution.
 
 Exemple de configuration MCP (générée automatiquement par `skills:sync`) :
 

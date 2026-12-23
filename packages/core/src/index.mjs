@@ -115,6 +115,7 @@ export function buildAgentPlaybook({ instruction = "", mode = "ai-edit", hasSele
   const lines = [
     "## Protocole d'exécution Source Browser",
     "Tu disposes d'outils réels : ne te contente pas de décrire ce que tu ferais. Appelle les outils pertinents et vérifie l'effet produit.",
+    "Tu dois agir jusqu'au résultat : planifie brièvement, crée ou modifie réellement les fichiers du projet cible, puis vérifie le rendu et les tests. Ne t'arrête jamais après la seule analyse ou la simple lecture de la référence.",
     "",
     "1. **Constat** : relis la sélection et le contexte fournis. Utilise `inspect_get_selection` si tu dois rafraîchir la sélection, `inspect_select`/`browser_get_dom`/`browser_evaluate` pour inspecter le DOM et les styles réels.",
     "2. **Références et compétences** : charge les compétences sélectionnées ci-dessus. Pour une intention design, appelle `design_sources` puis `design_search` et `design_get` sur les références pertinentes ; n'invente jamais les propriétés d'une ressource externe.",
@@ -290,6 +291,7 @@ export function buildAgentPrompt({ instruction, context, elements = [], skills =
     lines.push("");
   }
   lines.push("## Consignes");
+  lines.push("- Travaille uniquement dans le projet cible : n'utilise jamais /tmp ni un chemin externe au projet. Télécharge les ressources et crée les fichiers de travail sous la racine du projet (par exemple assets/ ou .agent-cache/).");
   lines.push("- Modifie uniquement le périmètre nécessaire et garde le code idiomatique du projet.");
   lines.push("- Vérifie les changements avec les tests ou outils disponibles.");
   lines.push("- Ne committe pas et n'expose aucun secret.");

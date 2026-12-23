@@ -102,6 +102,8 @@ export interface AgentSessionSummary {
   id: number;
   title: string;
   url: string;
+  projectRoot?: string | null;
+  tabId?: string | null;
   createdAt: string;
   updatedAt: string;
   messageCount: number;
@@ -173,6 +175,7 @@ export interface ConsoleEntry {
 }
 
 export interface EditRecord {
+  sourceFile?: string | null;
   id?: number;
   selector: string;
   property: string;
@@ -184,6 +187,8 @@ export interface BrowserTab {
   id: string;
   title: string;
   url: string;
+  projectRoot?: string;
+  sessionId?: number | null;
 }
 
 export interface HistoryData {

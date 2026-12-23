@@ -30,7 +30,24 @@ import type {
 export interface SourceBrowserApi {
   startUrl: string;
   appInfo(): Promise<AppInfo>;
-  chooseProject(): Promise<{ canceled: boolean; projectRoot?: string; framework?: string }>;
+  chooseProject(): Promise<{ canceled: boolean; entryUrl?: string; projectRoot?: string; framework?: string; sessionId?: number; sessions?: AgentSessionSummary[]; files?: string[]; defaultTestCommand?: string; project?: ProjectInfo }>;
+  projectDefaultRoot(): Promise<{ projectsRoot: string }>;
+  projectPickDirectory(payload?: { defaultPath?: string }): Promise<{ canceled: boolean; path: string | null }>;
+  createProject(payload: { name: string; template: string; parentDir?: string; tabId?: string | null }): Promise<{
+    canceled: boolean;
+    created?: boolean;
+    name?: string;
+    template?: string;
+    entryUrl?: string;
+    projectRoot: string;
+    framework: string;
+    defaultTestCommand: string;
+    files: string[];
+    sessionId: number;
+    sessions: AgentSessionSummary[];
+    project: ProjectInfo;
+  }>;
+  switchProject(payload: { projectRoot: string }): Promise<{ canceled: boolean; projectRoot: string; framework: string; defaultTestCommand: string; files: string[]; project: ProjectInfo }>;
   detectProject(): Promise<ProjectInfo>;
   projectFiles(): Promise<{ projectRoot: string; files: string[] }>;
   pickFiles(): Promise<{ canceled: boolean; filePaths: string[] }>;
@@ -71,8 +88,9 @@ export interface SourceBrowserApi {
   runTests(payload: { command: string; requestId: string }): Promise<{ ok: boolean; code: number; stdout: string; stderr: string }>;
   agentList(): Promise<{ agents: AgentInfo[]; defaultAgent: string }>;
   agentSessions(): Promise<{ sessions: AgentSessionSummary[]; currentSessionId: number | null }>;
-  agentSessionNew(): Promise<{ sessions: AgentSessionSummary[]; currentSessionId: number | null; sessionId: number; messages: AgentMessageRecord[] }>;
-  agentSessionSelect(sessionId: number): Promise<{ sessions: AgentSessionSummary[]; currentSessionId: number | null; sessionId: number; messages: AgentMessageRecord[] }>;
+  agentSessionNew(payload?: { title?: string; url?: string; tabId?: string | null }): Promise<{ sessions: AgentSessionSummary[]; currentSessionId: number | null; sessionId: number; projectRoot?: string; messages: AgentMessageRecord[] }>;
+  bindPreview(sessionId: number): Promise<string>;
+  agentSessionSelect(sessionId: number): Promise<{ sessions: AgentSessionSummary[]; currentSessionId: number | null; sessionId: number; title?: string; url?: string; tabId?: string | null; projectRoot?: string | null; missingProject?: boolean; edits: EditRecord[]; messages: AgentMessageRecord[] }>;
   agentSetDefault(agent: string): Promise<{ agent: string }>;
   agentModels(agent: string): Promise<{ agent: string; models: string[]; details?: Record<string, AgentModelInfo>; selected: string }>;
   agentSetModel(agent: string, model: string): Promise<{ agent: string; model: string }>;

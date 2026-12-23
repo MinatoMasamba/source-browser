@@ -30,6 +30,8 @@ export function createStore(dbFile) {
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       title TEXT,
       url TEXT,
+      project_root TEXT,
+      tab_id TEXT,
       created_at TEXT NOT NULL,
       updated_at TEXT NOT NULL
     );
@@ -154,6 +156,11 @@ export function createStore(dbFile) {
     );
   `);
 
+  const sessionColumns = new Set(db.prepare("PRAGMA table_info(sessions)").all().map((row) => row.name));
+  for (const [column, type] of [["project_root", "TEXT"], ["tab_id", "TEXT"], ["preview_url", "TEXT"]]) {
+    if (!sessionColumns.has(column)) db.exec(`ALTER TABLE sessions ADD COLUMN ${column} ${type}`);
+  }
+
   const designImportColumns = new Set(
     db.prepare("PRAGMA table_info(design_imports)").all().map((row) => row.name),
   );
@@ -170,12 +177,30 @@ export function createStore(dbFile) {
 
   return {
     db,
-    createSession({ title = "Session", url = "" } = {}) {
+    createSession({ title = "Session", url = "", projectRoot = null, tabId = null } = {}) {
       const ts = now();
       const info = db
-        .prepare("INSERT INTO sessions (title, url, created_at, updated_at) VALUES (?, ?, ?, ?)")
-        .run(title, url, ts, ts);
-      return { id: Number(info.lastInsertRowid), title, url, createdAt: ts, updatedAt: ts };
+        .prepare("INSERT INTO sessions (title, url, project_root, tab_id, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)")
+        .run(title, url, projectRoot, tabId, ts, ts);
+      return { id: Number(info.lastInsertRowid), title, url, projectRoot, tabId, createdAt: ts, updatedAt: ts };
+    },
+    updateSession(id, { title = undefined, url = undefined, projectRoot = undefined, tabId = undefined } = {}) {
+      const ts = now();
+      const current = db.prepare("SELECT * FROM sessions WHERE id = ?").get(id);
+      if (!current) return null;
+      const nextTitle = title !== undefined ? title : current.title;
+      const nextUrl = url !== undefined ? url : current.url;
+      const nextProject = projectRoot !== undefined ? projectRoot : current.project_root;
+      const nextTab = tabId !== undefined ? tabId : current.tab_id;
+      db.prepare("UPDATE sessions SET title = ?, url = ?, project_root = ?, tab_id = ?, updated_at = ? WHERE id = ?")
+        .run(nextTitle, nextUrl, nextProject, nextTab, ts, id);
+      return { id, title: nextTitle, url: nextUrl, projectRoot: nextProject, tabId: nextTab, updatedAt: ts };
+    },
+    getSession(id) {
+      return db.prepare("SELECT * FROM sessions WHERE id = ?").get(id);
+    },
+    saveSessionPreview(id, projectRoot, url) {
+      return db.prepare("UPDATE sessions SET preview_url = ? WHERE id = ? AND project_root = ?").run(url, id, projectRoot).changes === 1;
     },
     listSessions(limit = 50) {
       return db.prepare("SELECT * FROM sessions ORDER BY updated_at DESC LIMIT ?").all(limit);
@@ -271,20 +296,24 @@ export function createStore(dbFile) {
     listAgentConversations(limit = 30) {
       const rows = db
         .prepare(
-          `SELECT s.id, s.title, s.url, s.created_at, s.updated_at,
+          `SELECT s.id, s.title, s.url, s.project_root, s.tab_id, s.created_at, s.updated_at,
                   COUNT(m.id) AS message_count, MAX(m.created_at) AS last_message_at,
                   (SELECT instruction FROM agent_messages WHERE session_id = s.id ORDER BY id DESC LIMIT 1) AS last_instruction,
                   (SELECT response FROM agent_messages WHERE session_id = s.id ORDER BY id DESC LIMIT 1) AS last_response,
                   (SELECT agent FROM agent_messages WHERE session_id = s.id ORDER BY id DESC LIMIT 1) AS last_agent,
                   (SELECT status FROM agent_messages WHERE session_id = s.id ORDER BY id DESC LIMIT 1) AS last_status
            FROM sessions s JOIN agent_messages m ON m.session_id = s.id
-           GROUP BY s.id ORDER BY MAX(m.created_at) DESC LIMIT ?`,
+           GROUP BY s.id
+           ORDER BY MAX(m.created_at) DESC, MAX(m.id) DESC
+           LIMIT ?`,
         )
         .all(Math.max(1, Math.min(Number(limit) || 30, 100)));
       return rows.map((row) => ({
         id: row.id,
         title: row.title,
         url: row.url,
+        projectRoot: row.project_root ?? null,
+        tabId: row.tab_id ?? null,
         createdAt: row.created_at,
         updatedAt: row.updated_at,
         messageCount: row.message_count,

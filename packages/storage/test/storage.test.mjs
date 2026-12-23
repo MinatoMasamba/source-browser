@@ -27,7 +27,9 @@ test("stocke sessions, sélections, éditions et compétences dans SQLite", () =
   const message = store.addAgentMessage({ sessionId: session.id, agent: "opencode", instruction: "test" });
   store.updateAgentMessage(message.id, { response: "ok", status: "done" });
   assert.equal(store.listAgentMessages(session.id)[0].status, "done");
-  const emptySession = store.createSession({ title: "Vide", url: "" });
+  const emptySession = store.createSession({ title: "Vide", url: "", projectRoot: "/tmp/project-b", tabId: "tab-b" });
+  assert.equal(emptySession.projectRoot, "/tmp/project-b");
+  assert.equal(emptySession.tabId, "tab-b");
   const conversations = store.listAgentConversations(10);
   assert.equal(conversations.length, 1);
   assert.equal(conversations[0].id, session.id);
@@ -36,6 +38,7 @@ test("stocke sessions, sélections, éditions et compétences dans SQLite", () =
   assert.equal(conversations[0].lastResponse, "ok");
   assert.equal(conversations[0].lastStatus, "done");
   assert.ok(!conversations.some((entry) => entry.id === emptySession.id));
+  assert.equal(store.listSessions(10).find((entry) => entry.id === emptySession.id).project_root, "/tmp/project-b");
 
   store.close();
 });

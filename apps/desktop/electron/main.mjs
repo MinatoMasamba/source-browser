@@ -5,6 +5,7 @@ import path from "node:path";
 import os from "node:os";
 import { spawn, spawnSync } from "node:child_process";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { projectHTML, sessionPreview } from "./session-preview.mjs";
 import { SelectionHub } from "../../../packages/mcp-server/src/hub.mjs";
 import { parseInspectorEvent } from "../../../packages/dom-inspector/src/index.mjs";
 import { buildEnableScript, buildDisableScript, buildSelectScript, buildApplyStyleScript, buildSoftRefreshScript } from "../../../packages/dom-inspector/src/index.mjs";
@@ -119,6 +120,157 @@ function loadSettings() {
   }
   if (path.resolve(settings.projectRoot) === path.join(REPO_ROOT, "apps", "desktop")) {
     settings.projectRoot = REPO_ROOT;
+  }
+}
+
+function projectsRoot() {
+  const configured = String(settings.projectsRoot || process.env.SOURCE_BROWSER_PROJECTS_ROOT || "").trim();
+  const base = configured || path.join(app.getPath("documents"), "SourceBrowserProjects");
+  fs.mkdirSync(base, { recursive: true });
+  return path.resolve(base);
+}
+
+function slugifyProjectName(name) {
+  const slug = String(name ?? "")
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
+  if (!slug) throw new Error("Nom de projet invalide");
+  return slug.slice(0, 64);
+}
+
+function projectTemplateFiles(name, template) {
+  const htmlCss = {
+    "index.html": `<!DOCTYPE html>\n<html lang="fr">\n<head>\n  <meta charset="utf-8">\n  <meta name="viewport" content="width=device-width, initial-scale=1">\n  <title>${name}</title>\n  <link rel="stylesheet" href="assets/css/style.css">\n</head>\n<body>\n  <main class="app-shell">\n    <h1>${name}</h1>\n    <p>Projet créé dans Source Browser.</p>\n  </main>\n  <script src="assets/js/app.js"></script>\n</body>\n</html>\n`,
+    "assets/css/style.css": `:root { color-scheme: light; font-family: system-ui, sans-serif; }\n* { box-sizing: border-box; }\nbody { margin: 0; background: #f8fafc; color: #0f172a; }\n.app-shell { max-width: 1120px; margin: 0 auto; padding: 32px 20px; }\n`,
+    "assets/js/app.js": `document.documentElement.dataset.project = ${JSON.stringify(name)};\n`,
+    "README.md": `# ${name}\n\nProjet créé avec Source Browser (${template}).\n`,
+    "AGENTS.md": `# ${name}\n\n## Check\n\n\`\`\`sh\nauto\n\`\`\`\n`,
+  };
+  if (template === "react-tailwind") {
+    return {
+      "package.json": JSON.stringify({ name: slugifyProjectName(name), private: true, version: "0.1.0", type: "module", scripts: { dev: "vite", build: "vite build", preview: "vite preview" }, dependencies: { react: "^19.0.0", "react-dom": "^19.0.0" }, devDependencies: { "@vitejs/plugin-react": "^4.3.4", "@tailwindcss/vite": "^4.0.0", tailwindcss: "^4.0.0", vite: "^6.0.0" } }, null, 2) + "\n",
+      "vite.config.js": `import { defineConfig } from "vite";\nimport react from "@vitejs/plugin-react";\nimport tailwindcss from "@tailwindcss/vite";\nexport default defineConfig({ plugins: [react(), tailwindcss()] });\n`,
+      "index.html": `<!DOCTYPE html>\n<html lang="fr">\n<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${name}</title></head>\n<body><div id="root"></div><script type="module" src="/src/main.jsx"></script></body>\n</html>\n`,
+      "src/main.jsx": `import React from "react";\nimport { createRoot } from "react-dom/client";\nimport App from "./App.jsx";\nimport "./styles.css";\ncreateRoot(document.getElementById("root")).render(<React.StrictMode><App /></React.StrictMode>);\n`,
+      "src/App.jsx": `export default function App() {\n  return <main className="mx-auto max-w-5xl p-8"><h1 className="text-2xl font-semibold">${name}</h1><p className="mt-2 text-slate-600">Projet React + Tailwind créé dans Source Browser.</p></main>;\n}\n`,
+      "src/styles.css": `@import "tailwindcss";\n`,
+      "src/components/.gitkeep": "",
+      "public/.gitkeep": "",
+      "README.md": `# ${name}\n\nProjet React + Tailwind créé avec Source Browser.\n`,
+      "AGENTS.md": `# ${name}\n\n## Check\n\n\`\`\`sh\nauto\n\`\`\`\n`,
+    };
+  }
+  if (template === "vue") {
+    return {
+      "package.json": JSON.stringify({ name: slugifyProjectName(name), private: true, version: "0.1.0", type: "module", scripts: { dev: "vite", build: "vite build", preview: "vite preview" }, dependencies: { vue: "^3.5.0" }, devDependencies: { "@vitejs/plugin-vue": "^5.2.0", vite: "^6.0.0" } }, null, 2) + "\n",
+      "vite.config.js": `import { defineConfig } from "vite";\nimport vue from "@vitejs/plugin-vue";\nexport default defineConfig({ plugins: [vue()] });\n`,
+      "index.html": `<!DOCTYPE html>\n<html lang="fr">\n<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${name}</title></head>\n<body><div id="app"></div><script type="module" src="/src/main.js"></script></body>\n</html>\n`,
+      "src/main.js": `import { createApp } from "vue";\nimport App from "./App.vue";\nimport "./style.css";\ncreateApp(App).mount("#app");\n`,
+      "src/App.vue": `<template><main class="shell"><h1>${name}</h1><p>Projet Vue créé dans Source Browser.</p></main></template>\n<style scoped>.shell { max-width: 960px; margin: 0 auto; padding: 32px; }</style>\n`,
+      "src/style.css": `body { margin: 0; font-family: system-ui, sans-serif; background: #f8fafc; color: #0f172a; }\n`,
+      "src/components/.gitkeep": "",
+      "public/.gitkeep": "",
+      "README.md": `# ${name}\n\nProjet Vue créé avec Source Browser.\n`,
+      "AGENTS.md": `# ${name}\n\n## Check\n\n\`\`\`sh\nauto\n\`\`\`\n`,
+    };
+  }
+  if (template === "svelte") {
+    return {
+      "package.json": JSON.stringify({ name: slugifyProjectName(name), private: true, version: "0.1.0", type: "module", scripts: { dev: "vite", build: "vite build", preview: "vite preview" }, devDependencies: { "@sveltejs/vite-plugin-svelte": "^5.0.0", svelte: "^5.0.0", vite: "^6.0.0" } }, null, 2) + "\n",
+      "vite.config.js": `import { defineConfig } from "vite";\nimport { svelte } from "@sveltejs/vite-plugin-svelte";\nexport default defineConfig({ plugins: [svelte()] });\n`,
+      "index.html": `<!DOCTYPE html>\n<html lang="fr">\n<head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${name}</title></head>\n<body><div id="app"></div><script type="module" src="/src/main.js"></script></body>\n</html>\n`,
+      "src/main.js": `import { mount } from "svelte";\nimport App from "./App.svelte";\nimport "./app.css";\nmount(App, { target: document.getElementById("app") });\n`,
+      "src/App.svelte": `<script>let title = ${JSON.stringify(name)};</script>\n<main class="shell"><h1>{title}</h1><p>Projet Svelte créé dans Source Browser.</p></main>\n`,
+      "src/app.css": `body { margin: 0; font-family: system-ui, sans-serif; background: #f8fafc; color: #0f172a; } .shell { max-width: 960px; margin: 0 auto; padding: 32px; }\n`,
+      "src/components/.gitkeep": "",
+      "README.md": `# ${name}\n\nProjet Svelte créé avec Source Browser.\n`,
+      "AGENTS.md": `# ${name}\n\n## Check\n\n\`\`\`sh\nauto\n\`\`\`\n`,
+    };
+  }
+  if (template === "flutter") {
+    return {
+      "pubspec.yaml": `name: ${slugifyProjectName(name).replace(/-/g, "_")}\ndescription: Projet créé dans Source Browser.\npublish_to: none\nversion: 0.1.0+1\nenvironment:\n  sdk: ">=3.3.0 <4.0.0"\ndependencies:\n  flutter:\n    sdk: flutter\nflutter:\n  uses-material-design: true\n`,
+      "lib/main.dart": `import 'package:flutter/material.dart';\n\nvoid main() => runApp(const DemoApp());\n\nclass DemoApp extends StatelessWidget {\n  const DemoApp({super.key});\n  @override\n  Widget build(BuildContext context) => MaterialApp(title: ${JSON.stringify(name)}, home: const Scaffold(center: Text('${name.replace(/'/g, "\\'")}')));\n}\n`,
+      "test/widget_test.dart": `import 'package:flutter_test/flutter_test.dart';\nimport 'package:flutter/material.dart';\nimport 'package:${slugifyProjectName(name).replace(/-/g, "_")}/main.dart';\n\nvoid main() { testWidgets('rend le titre', (tester) async { await tester.pumpWidget(const DemoApp()); expect(find.byType(MaterialApp), findsOneWidget); }); }\n`,
+      "assets/.gitkeep": "",
+      "README.md": `# ${name}\n\nProjet Flutter créé avec Source Browser.\n`,
+      "AGENTS.md": `# ${name}\n\n## Check\n\n\`\`\`sh\nauto\n\`\`\`\n`,
+    };
+  }
+  return htmlCss;
+}
+
+function scaffoldProject({ name, template = "html-css", parentDir = null } = {}) {
+  const cleanName = String(name ?? "").trim();
+  if (!cleanName) throw new Error("Nom de projet requis");
+  const slug = slugifyProjectName(cleanName);
+  const parent = path.resolve(parentDir || projectsRoot());
+  fs.mkdirSync(parent, { recursive: true });
+  const root = path.join(parent, slug);
+  if (fs.existsSync(root)) throw new Error(`Le dossier existe déjà : ${root}`);
+  const files = projectTemplateFiles(cleanName, template);
+  for (const [relative, content] of Object.entries(files)) {
+    const file = path.join(root, relative);
+    fs.mkdirSync(path.dirname(file), { recursive: true });
+    fs.writeFileSync(file, content);
+  }
+  if (template === "html-css") {
+    fs.mkdirSync(path.join(root, "assets", "img"), { recursive: true });
+    fs.mkdirSync(path.join(root, "assets", "fonts"), { recursive: true });
+    fs.writeFileSync(path.join(root, "assets", "img", ".gitkeep"), "");
+    fs.writeFileSync(path.join(root, "assets", "fonts", ".gitkeep"), "");
+  }
+  const entryFile = path.join(root, "index.html");
+  return {
+    root,
+    slug,
+    name: cleanName,
+    template,
+    entryUrl: fs.existsSync(entryFile) ? `file://${entryFile}` : `file://${root}`,
+  };
+}
+
+function projectInfoPayload(root = settings.projectRoot) {
+  const files = listProjectFiles(root, { maxFiles: 800 }).map((file) => path.relative(root, file).split(path.sep).join("/"));
+  const framework = detectFramework(root);
+  return {
+    projectRoot: root,
+    framework,
+    defaultTestCommand: framework === "flutter" ? "flutter test" : framework === "django" ? "python manage.py test" : "npm test",
+    files,
+  };
+}
+
+function activateProjectRoot(root) {
+  pendingPreviewOpen = false;
+  settings.projectRoot = path.resolve(root);
+  saveSettings();
+  startProjectWatcher(settings.projectRoot);
+  widgetFactory?.setProjectRoot(settings.projectRoot);
+  return projectInfoPayload(settings.projectRoot);
+}
+
+function materializeWidgetWorkspace(instance) {
+  if (!instance?.id || !widgetFactory || !settings.projectRoot || !fs.existsSync(settings.projectRoot)) return null;
+  try {
+    const safeName = slugifyProjectName(instance.name || instance.widgetType || "widget");
+    const folder = path.join(settings.projectRoot, "widgets", `${safeName}-${String(instance.id).slice(-8)}`);
+    fs.mkdirSync(folder, { recursive: true });
+    const generated = widgetFactory.generateInstance(instance.id, "html");
+    const written = [];
+    for (const file of generated.files ?? []) {
+      const filename = path.basename(String(file.name || "index.html"));
+      fs.writeFileSync(path.join(folder, filename), String(file.content ?? ""));
+      written.push(filename);
+    }
+    fs.writeFileSync(path.join(folder, "widget.json"), JSON.stringify({
+      id: instance.id, name: instance.name, widgetType: instance.widgetType, modelId: instance.modelId,
+      target: generated.target ?? "html", files: written, createdAt: new Date().toISOString(),
+    }, null, 2) + "\n");
+    return path.relative(settings.projectRoot, folder).split(path.sep).join("/");
+  } catch (error) {
+    console.warn("Dossier widget non créé:", error.message);
+    return null;
   }
 }
 
@@ -430,6 +582,8 @@ function snapshotProjectSources(root) {
   }
   for (const file of files) {
     if (!LIVE_EXTENSIONS.has(path.extname(file).toLowerCase())) continue;
+    const rel = path.relative(root, file).split(path.sep).join("/");
+    if (rel.startsWith("widgets/") || rel.startsWith("node_modules/") || rel.startsWith(".agent-cache/")) continue;
     try {
       const stat = fs.statSync(file);
       snapshot.set(file, `${stat.mtimeMs}:${stat.size}`);
@@ -476,7 +630,7 @@ function probeLocalHttpUrl(rawUrl, timeoutMs = 450) {
       },
       (res) => {
         res.resume();
-        finish(res.statusCode >= 200 && res.statusCode < 500);
+        finish(res.statusCode >= 200 && res.statusCode < 400);
       },
     );
     req.on("timeout", () => {
@@ -573,7 +727,15 @@ function detectDevServerCandidates(root) {
 
 async function resolvePreviewTarget(changedFiles = []) {
   const root = settings.projectRoot;
-  const candidates = detectDevServerCandidates(root);
+  const saved = store?.getSession(currentSessionId);
+  const previous = saved?.project_root === root ? sessionPreview(saved) : "";
+  const changedPage = changedFiles.find(file => /\.html?$/i.test(file));
+  if (changedPage && detectFramework(root) === "static") return projectHTML(root, changedPage);
+  if (previous && !changedPage) return previous;
+  // A listening port alone does not identify a project. Only reuse the page
+  // explicitly open in this workspace; never scan other development servers.
+  const current = getActiveWebContents()?.getURL();
+  const candidates = isLocalHttpUrl(current) ? [current] : [];
   const probes = await Promise.all(candidates.map((url) => probeLocalHttpUrl(url)));
   const reachable = candidates.filter((_, index) => probes[index]);
   const changedHtml = changedFiles.find((rel) => /\.(html?|htm)$/i.test(rel));
@@ -593,12 +755,13 @@ async function resolvePreviewTarget(changedFiles = []) {
     }
   }
   if (reachable.length) return reachable[0];
-  const htmlFile = findPreviewHtmlFile(root, changedFiles);
-  if (htmlFile) return pathToFileURL(htmlFile).href;
+  if (current?.startsWith('file:')) return sessionPreview({ project_root: root, url: current });
   return "";
 }
 
 async function syncPreviewForWork({ changedFiles = [], reason = "agent" } = {}) {
+  const owner = currentSessionId;
+  const root = settings.projectRoot;
   const wc = getActiveWebContents();
   if (!wc) {
     pendingPreviewOpen = true;
@@ -606,6 +769,7 @@ async function syncPreviewForWork({ changedFiles = [], reason = "agent" } = {}) 
   }
   pendingPreviewOpen = false;
   const target = await resolvePreviewTarget(changedFiles);
+  if (owner !== currentSessionId || root !== settings.projectRoot || wc !== getActiveWebContents()) return { ok: false, reason: 'stale' };
   const current = wc.getURL();
   let navigated = false;
   let refreshed = false;
@@ -674,11 +838,14 @@ function startProjectWatcher(root) {
   let snapshot = snapshotProjectSources(root);
   const state = { root, interval: null, timer: null, pending: new Set() };
   const flush = async () => {
+    if (state !== projectWatcher) return;
     state.timer = null;
     const files = [...state.pending];
     state.pending.clear();
     if (!files.length) return;
+    if (getActiveWebContents()?.getURL() === 'about:blank' && !activeProcesses.size) return;
     const result = await emitPreviewSync(files, "live", { ts: Date.now() });
+    if (state !== projectWatcher) return;
     if (!result.ok && getActiveWebContents() && files.length) {
       emitToRenderer("preview:patched", {
         files,
@@ -1392,6 +1559,142 @@ function listModelsForAgent(agent) {
   return listModelCatalogForAgent(agent).models;
 }
 
+function applyUnifiedMcpToCommand(command, agent, runtime) {
+  if (!runtime) return command;
+  if (agent === "claude-code" && runtime.claudeMcpPath && /^claude\b/.test(command)) {
+    return command.replace(/^claude\b/, `claude --mcp-config ${shellQuote(runtime.claudeMcpPath)}`);
+  }
+  return command;
+}
+
+function prepareUnifiedAgentRuntime(agent, skillsDir) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "source-browser-agent-"));
+  const mcpBin = path.join(REPO_ROOT, "packages", "mcp-server", "bin", "source-mcp.mjs");
+  const wsUrl = `ws://127.0.0.1:${hub?.actualPort ?? 4317}`;
+  const env = {
+    SOURCE_BROWSER_WS_URL: wsUrl,
+    SOURCE_BROWSER_MCP_CONFIG: path.join(dir, "mcp.json"),
+  };
+
+  // Format unifié SA_agent / serveur MCP stdio.
+  const saAgentMcp = {
+    servers: [
+      {
+        name: "source-browser",
+        transport: "stdio",
+        command: ["node", mcpBin],
+        env: { SOURCE_BROWSER_WS_URL: wsUrl },
+        enabled: true,
+        timeout_sec: 60,
+      },
+    ],
+  };
+  const saMcpPath = path.join(dir, "mcp.json");
+  fs.writeFileSync(saMcpPath, `${JSON.stringify(saAgentMcp, null, 2)}\n`);
+  env.SA_AGENT_MCP_CONFIG = saMcpPath;
+
+  // Claude Code.
+  const claudeMcpPath = path.join(dir, ".mcp.json");
+  fs.writeFileSync(
+    claudeMcpPath,
+    `${JSON.stringify({ mcpServers: { "source-browser": { command: "node", args: [mcpBin], env: { SOURCE_BROWSER_WS_URL: wsUrl } } } }, null, 2)}\n`,
+  );
+
+  // OpenCode : configuration additionnelle fusionnée via son environnement officiel.
+  env.OPENCODE_CONFIG_CONTENT = JSON.stringify({
+    $schema: "https://opencode.ai/config.json",
+    skills: { paths: [skillsDir] },
+    mcp: {
+      "source-browser": {
+        type: "local",
+        command: ["node", mcpBin],
+        environment: { SOURCE_BROWSER_WS_URL: wsUrl },
+        enabled: true,
+        timeout: 60000,
+      },
+    },
+  });
+
+  // Codex : répertoire CODEX_HOME temporaire, config existante recopiée puis enrichie.
+  try {
+    const existingCodexHome = process.env.CODEX_HOME || path.join(os.homedir(), ".codex");
+    const codexHome = path.join(dir, "codex-home");
+    fs.mkdirSync(codexHome, { recursive: true });
+    for (const file of ["auth.json", "config.toml"]) {
+      const src = path.join(existingCodexHome, file);
+      if (!fs.existsSync(src)) continue;
+      if (file === "auth.json") {
+        fs.copyFileSync(src, path.join(codexHome, file));
+        fs.chmodSync(path.join(codexHome, file), 0o600);
+      } else {
+        let toml = fs.readFileSync(src, "utf8");
+        toml = toml.replace(/^\[mcp_servers\.source-browser\][\s\S]*?(?=^\[|(?![\s\S]))/gm, "").trimEnd();
+        const quotedBin = JSON.stringify(mcpBin);
+        const quotedWs = JSON.stringify(wsUrl);
+        toml += `\n\n[mcp_servers.source-browser]\ncommand = "node"\nargs = [${quotedBin}]\nenv = { SOURCE_BROWSER_WS_URL = ${quotedWs} }\n`;
+        fs.writeFileSync(path.join(codexHome, "config.toml"), toml);
+      }
+    }
+    if (!fs.existsSync(path.join(codexHome, "config.toml"))) {
+      fs.writeFileSync(
+        path.join(codexHome, "config.toml"),
+        `[mcp_servers.source-browser]\ncommand = "node"\nargs = [${JSON.stringify(mcpBin)}]\nenv = { SOURCE_BROWSER_WS_URL = ${JSON.stringify(wsUrl)} }\n`,
+      );
+    }
+    env.CODEX_HOME = codexHome;
+  } catch {
+    // Codex n'est pas indispensable pour les autres agents
+  }
+
+  // Gemini CLI : GEMINI_CONFIG_DIR temporaire avec settings.json fusionné.
+  try {
+    const existingGeminiDir = process.env.GEMINI_CONFIG_DIR || path.join(os.homedir(), ".gemini");
+    const geminiHome = path.join(dir, "gemini-home");
+    fs.mkdirSync(geminiHome, { recursive: true });
+    if (fs.existsSync(existingGeminiDir)) {
+      for (const entry of fs.readdirSync(existingGeminiDir, { withFileTypes: true })) {
+        if (entry.name === "settings.json" || entry.isDirectory()) continue;
+        try {
+          fs.symlinkSync(path.join(existingGeminiDir, entry.name), path.join(geminiHome, entry.name));
+        } catch {
+          // fichier facultatif
+        }
+      }
+    }
+    let settings = {};
+    try {
+      settings = JSON.parse(fs.readFileSync(path.join(existingGeminiDir, "settings.json"), "utf8"));
+    } catch {
+      settings = {};
+    }
+    if (!settings || typeof settings !== "object") settings = {};
+    const mcpServers = settings.mcpServers && typeof settings.mcpServers === "object" ? settings.mcpServers : {};
+    mcpServers["source-browser"] = {
+      command: "node",
+      args: [mcpBin],
+      env: { SOURCE_BROWSER_WS_URL: wsUrl },
+    };
+    settings.mcpServers = mcpServers;
+    fs.writeFileSync(path.join(geminiHome, "settings.json"), `${JSON.stringify(settings, null, 2)}\n`);
+    env.GEMINI_CONFIG_DIR = geminiHome;
+  } catch {
+    // Gemini n'est pas indispensable pour les autres agents
+  }
+
+  return {
+    dir,
+    env,
+    claudeMcpPath,
+    cleanup() {
+      try {
+        fs.rmSync(dir, { recursive: true, force: true });
+      } catch {
+        // nettoyage best-effort
+      }
+    },
+  };
+}
+
 function listAvailableAgents() {
   const binaries = { opencode: "opencode", "claude-code": "claude", codex: "codex", gemini: "gemini", deepseek: "deepseek", generic: "sh" };
   const results = [{ id: "sa-agent", available: Boolean(saAgentBinary()), command: agentCommands()["sa-agent"] }];
@@ -1528,18 +1831,67 @@ function registerIpc() {
     return { ok: true, mime, dataUrl: `data:${mime};base64,${fs.readFileSync(filePath).toString("base64")}` };
   });
 
+  ipcMain.handle("project:defaultRoot", () => ({ projectsRoot: projectsRoot() }));
+
+  ipcMain.handle("project:pickDirectory", async (_event, { defaultPath: preferred = null } = {}) => {
+    const result = await dialog.showOpenDialog(mainWindow, {
+      title: "Choisir le dossier de travail du projet",
+      defaultPath: preferred || projectsRoot(),
+      properties: ["openDirectory", "createDirectory"],
+    });
+    return { canceled: result.canceled, path: result.filePaths?.[0] ?? null };
+  });
+
+  ipcMain.handle("project:create", async (_event, payload = {}) => {
+    const created = scaffoldProject({
+      name: payload.name,
+      template: payload.template ?? "html-css",
+      parentDir: payload.parentDir || null,
+    });
+    const info = activateProjectRoot(created.root);
+    let session = null;
+    if (store) {
+      session = store.createSession({
+        title: created.name,
+        url: created.entryUrl,
+        projectRoot: created.root,
+        tabId: payload.tabId ?? null,
+      });
+      currentSessionId = session.id;
+    }
+    return {
+      canceled: false,
+      created: true,
+      name: created.name,
+      template: created.template,
+      entryUrl: created.entryUrl,
+      sessionId: session?.id ?? currentSessionId,
+      sessions: store?.listAgentConversations(30) ?? [],
+      ...info,
+      project: info,
+    };
+  });
+
+  ipcMain.handle("project:switch", async (_event, { projectRoot } = {}) => {
+    const root = path.resolve(String(projectRoot ?? ""));
+    if (!root || !fs.existsSync(root) || !fs.statSync(root).isDirectory()) {
+      throw new Error(`Projet introuvable : ${projectRoot ?? ""}`);
+    }
+    const info = activateProjectRoot(root);
+    return { canceled: false, ...info, project: info };
+  });
+
   ipcMain.handle("project:choose", async () => {
     const result = await dialog.showOpenDialog(mainWindow, { properties: ["openDirectory"], title: "Choisir le projet à inspecter" });
     if (result.canceled || !result.filePaths[0]) return { canceled: true };
-    settings.projectRoot = result.filePaths[0];
-    saveSettings();
+    const root = result.filePaths[0];
+    const info = activateProjectRoot(root);
+    let session = null;
     if (store) {
-      const session = store.createSession({ title: path.basename(settings.projectRoot), url: "" });
+      session = store.createSession({ title: path.basename(root), url: projectHTML(root, 'index.html'), projectRoot: root });
       currentSessionId = session.id;
     }
-    startProjectWatcher(settings.projectRoot);
-    widgetFactory?.setProjectRoot(settings.projectRoot);
-    return { canceled: false, projectRoot: settings.projectRoot, framework: detectFramework(settings.projectRoot) };
+    return { canceled: false, entryUrl: session?.url || 'about:blank', sessionId: session?.id ?? currentSessionId, sessions: store?.listAgentConversations(30) ?? [], ...info, project: info };
   });
 
   ipcMain.handle("project:detect", () => ({
@@ -1600,11 +1952,24 @@ function registerIpc() {
     return { ok: Boolean(wc) };
   });
 
+  ipcMain.handle('preview:bind', (_event, sessionId) => {
+    if (!store || sessionId !== currentSessionId) throw new Error('Conversation inactive');
+    const wc = getActiveWebContents();
+    const url = sessionPreview({ preview_url: wc?.getURL(), project_root: settings.projectRoot });
+    if (!url || !store.saveSessionPreview(sessionId, settings.projectRoot, url)) throw new Error('Aperçu non disponible pour ce projet.');
+    return url;
+  });
+
   ipcMain.handle("inspect:applyStyle", async (_event, { selector, property, value }) => {
     if (!selector || !property || value === undefined) throw new Error("Sélecteur, propriété et valeur requis");
+    const id = currentSessionId;
+    const url = getActiveWebContents()?.getURL();
     await executeInActive(buildApplyStyleScript(selector, property, value));
+    if (currentSessionId !== id || !url || url !== getActiveWebContents()?.getURL()) throw new Error('Aperçu modifié pendant l’édition');
+    const valid = sessionPreview({ project_root: settings.projectRoot, preview_url: url });
+    if (valid) store?.saveSessionPreview(id, settings.projectRoot, valid);
     const edit = store
-      ? store.addEdit({ sessionId: currentSessionId, selector, property, value })
+      ? store.addEdit({ sessionId: id, selector, property, value, sourceFile: valid })
       : { selector, property, value };
     emitToRenderer("edits:update", store ? store.listEdits(currentSessionId, 50) : [edit]);
     return { ok: true, edit };
@@ -1740,28 +2105,45 @@ function registerIpc() {
   });
 
   const agentSessionsPayload = () => ({
-    sessions: store?.listAgentConversations(30) ?? [],
+    sessions: store?.listAgentConversations(100) ?? [],
     currentSessionId,
   });
 
   ipcMain.handle("agent:sessions", () => agentSessionsPayload());
-  ipcMain.handle("agent:session:new", () => {
+  ipcMain.handle("agent:session:new", (_event, payload = {}) => {
     if (!store) throw new Error("Stockage local indisponible");
-    const session = store.createSession({ title: path.basename(settings.projectRoot) || "Session", url: "" });
+    const session = store.createSession({
+      title: payload.title || path.basename(settings.projectRoot) || "Session",
+      url: payload.url ?? "",
+      projectRoot: settings.projectRoot,
+      tabId: payload.tabId ?? null,
+    });
     currentSessionId = session.id;
-    return { ...agentSessionsPayload(), sessionId: session.id, messages: [] };
+    return { ...agentSessionsPayload(), sessionId: session.id, projectRoot: settings.projectRoot, messages: [] };
   });
   ipcMain.handle("agent:session:select", (_event, { sessionId } = {}) => {
     if (!store) throw new Error("Stockage local indisponible");
     const id = Number(sessionId);
-    if (!Number.isInteger(id) || !store.listAgentConversations(100).some((session) => session.id === id)) {
-      throw new Error(`Session introuvable: ${sessionId}`);
+    const session = Number.isSafeInteger(id) ? store.getSession(id) : null;
+    if (!session) throw new Error(`Session introuvable: ${sessionId}`);
+    if (id !== currentSessionId && activeProcesses.size) throw new Error('Une mission est en cours.');
+    const missingProject = Boolean(session.project_root && !fs.statSync(session.project_root, { throwIfNoEntry: false })?.isDirectory());
+    if (!missingProject && session.project_root && session.project_root !== settings.projectRoot) activateProjectRoot(session.project_root);
+    if (currentSessionId !== id) {
+      pendingPreviewOpen = false;
+      startProjectWatcher(settings.projectRoot);
     }
     currentSessionId = id;
     return {
       ...agentSessionsPayload(),
       sessionId: id,
-      messages: store.listAgentMessages(id, 100).reverse(),
+      title: session.title ?? "",
+      url: missingProject ? '' : sessionPreview(session),
+      missingProject,
+      tabId: session.tab_id ?? null,
+      projectRoot: session.project_root ?? session.projectRoot ?? null,
+      edits: store.listEdits(id, 100).reverse(),
+      messages: store.listAgentMessages(id, -1).reverse(),
     };
   });
 
@@ -1795,7 +2177,24 @@ function registerIpc() {
   });
 
   ipcMain.handle("agent:send", async (_event, payload = {}) => {
-    const { agent = "generic", instruction, context = null, elements = [], skills = [], files = [], visualEdits = [], model: requestedModel, mode = "ai-edit", requestId, designContext = "" } = payload;
+    const { agent = "generic", instruction, context = null, elements = [], skills = [], files = [], visualEdits = [], model: requestedModel, mode = "ai-edit", requestId, designContext = "", tabUrl = "", tabTitle = "" } = payload;
+    const runSession = currentSessionId;
+    const runRoot = settings.projectRoot;
+    const saved = store?.getSession(runSession);
+    if (payload.sessionId && payload.sessionId !== runSession || saved?.project_root && saved.project_root !== runRoot) {
+      throw new Error('La session active ne correspond plus au projet. Rouvrez la conversation.');
+    }
+    if (store && currentSessionId) {
+      try {
+        store.updateSession(currentSessionId, {
+          projectRoot: runRoot,
+          ...(payload.tabId ? { tabId: String(payload.tabId) } : {}),
+          ...(tabTitle ? { title: String(tabTitle) } : {}),
+        });
+      } catch {
+        // mise à jour d'onglet best-effort
+      }
+    }
     let effectiveSkills = Array.isArray(skills) ? skills : [];
     if (!effectiveSkills.length && instruction) {
       try {
@@ -1818,7 +2217,13 @@ function registerIpc() {
     if (!baseCommand) throw new Error(`Agent inconnu: ${agent}`);
     const model = requestedModel ?? settings.agentModels?.[agent] ?? "";
     const screenshotPath = context?.screenshotPath ?? null;
-    const resolvedBase = resolveCommandBinary(applyModelToCommand(baseCommand, agent, model), agent);
+    const resolvedSkillsDir = skillsDirFor(settings.projectRoot);
+    const runtime = prepareUnifiedAgentRuntime(agent, resolvedSkillsDir);
+    const resolvedBase = applyUnifiedMcpToCommand(
+      resolveCommandBinary(applyModelToCommand(baseCommand, agent, model), agent),
+      agent,
+      runtime,
+    );
     const command = applyScreenshotToCommand(
       ensureOpencodeJsonCommand(resolvedBase, agent),
       agent,
@@ -1826,7 +2231,6 @@ function registerIpc() {
     );
     const jsonTrace = (agent === "opencode" && /--format(?:=|\s+)json\b/.test(command)) ||
       (agent === "sa-agent" && /(?:^|\s)-events(?:\s|$)/.test(command));
-    const resolvedSkillsDir = skillsDirFor(settings.projectRoot);
     const skillsWithPaths = effectiveSkills.map((skill) => {
       const id = skill.skill ?? skill.id;
       const skillPath = skill.path || path.join(resolvedSkillsDir, id, "SKILL.md");
@@ -1867,7 +2271,7 @@ function registerIpc() {
       skillsDir: resolvedSkillsDir,
       mode,
     });
-    const promptFile = path.join(os.tmpdir(), `source-browser-prompt-${Date.now()}-${Math.random().toString(36).slice(2)}.md`);
+    const promptFile = path.join(runtime.dir, "prompt.md");
     fs.writeFileSync(promptFile, prompt);
     const message = store
       ? store.addAgentMessage({ sessionId: currentSessionId, agent, instruction, context: sanitizeContextForStorage(context), status: "running" })
@@ -1885,9 +2289,9 @@ function registerIpc() {
     });
     const trace = createAgentTraceSession({ requestId, command, jsonMode: jsonTrace });
     trace.start();
-    // Ouvre ou rafraîchit l'aperçu du projet dès que l'agent commence à travailler.
-    emitPreviewSync([], "agent-start", { requestId }).catch(() => undefined);
+    const beforeRun = snapshotProjectSources(runRoot);
     const agentEnv = {
+      ...runtime.env,
       PROMPT_FILE: promptFile,
       SOURCE_BROWSER_PROJECT_ROOT: settings.projectRoot,
       SOURCE_BROWSER_SKILLS_DIR: resolvedSkillsDir,
@@ -1899,7 +2303,8 @@ function registerIpc() {
       const allowedMcpTools = [
         "capabilities_list", "desktop_status", "workspace_info", "project_explore", "source_find", "git_diff", "history_list",
         "inspect_get_selection", "inspect_enable", "inspect_disable", "inspect_select", "inspect_apply_style", "inspect_clear",
-        "browser_state", "browser_get_dom", "browser_evaluate", "browser_screenshot", "browser_console", "browser_soft_refresh", "browser_reload", "browser_set_viewport", "tests_run",
+        "browser_state", "browser_navigate", "browser_get_dom", "browser_evaluate", "browser_screenshot", "browser_console",
+        "browser_soft_refresh", "browser_reload", "browser_set_viewport", "browser_click", "browser_type",
         "skills_list", "skills_select", "skills_load",
         "design_sources", "design_search", "design_get", "design_prompt", "design_favorite", "design_collections", "design_history",
         "widget_list_definitions", "widget_list_instances", "widget_discover_actions", "widget_create_from_description", "widget_update_instance",
@@ -1909,6 +2314,9 @@ function registerIpc() {
       agentEnv.SA_AGENT_AUTO_APPROVE = [
         "ecrire_fichier", "modifier_fichier", "fast_check", "capturer_interface", ...allowedMcpTools,
       ].join(",");
+      agentEnv.AGENT_MAX_STEPS = String(
+        settings.agentMaxSteps ?? process.env.SOURCE_BROWSER_AGENT_MAX_STEPS ?? process.env.AGENT_MAX_STEPS ?? 80,
+      );
     }
     if (Buffer.byteLength(prompt, "utf8") <= 60000) agentEnv.PROMPT = prompt;
     const runTimeoutMs = agentTimeoutMs(agent);
@@ -1923,7 +2331,19 @@ function registerIpc() {
       onStdoutChunk: (text) => trace.onStdoutChunk(text),
     });
     trace.finish();
-    await emitPreviewSync([], "agent-end", { requestId }).catch(() => undefined);
+    if (runSession === currentSessionId && runRoot === settings.projectRoot) {
+      const changed = [...snapshotProjectSources(runRoot)]
+        .filter(([file, stamp]) => beforeRun.get(file) !== stamp)
+        .map(([file]) => path.relative(runRoot, file).split(path.sep).join('/'));
+      const visual = changed.filter(file => /\.(html?|css|scss|sass|less|[jt]sx?|vue|svelte|svg)$/i.test(file));
+      if (visual.length) {
+        const sync = await emitPreviewSync(visual, 'agent-end', { requestId }).catch(() => null);
+        const html = visual.find(file => /\.html?$/i.test(file));
+        const file = projectHTML(runRoot, html);
+        const url = file && !/^(react|vue|svelte|django)$/.test(detectFramework(runRoot)) ? file : sync?.ok && sync.target;
+        if (url) store?.saveSessionPreview(runSession, runRoot, url);
+      }
+    }
     const displayStdout = trace.getTranscript();
     const hadAgentError = trace.getEvents().some((event) => event.kind === "error");
     if (result.canceled) {
@@ -1937,16 +2357,12 @@ function registerIpc() {
         ? `Délai maximal dépassé (${Math.round(runTimeoutMs / 60000)} min) : l'agent a été interrompu.`
         : `Code de sortie : ${result.code ?? "inconnu"}`, "error");
     }
-    const finalResult = { ...result, stdout: displayStdout || result.stdout };
-    try {
-      fs.unlinkSync(promptFile);
-    } catch {
-      // ignore
-    }
+    const finalResult = { ...result, ok: result.ok && !hadAgentError, stdout: displayStdout || result.stdout };
+    runtime.cleanup();
     if (store && message) {
       store.updateAgentMessage(message.id, {
         response: `${finalResult.stdout}${result.stderr}`.slice(0, 20000),
-        status: result.ok && !hadAgentError ? "done" : "failed",
+        status: result.canceled ? 'canceled' : result.timedOut ? 'timeout' : finalResult.ok ? 'done' : 'failed',
       });
     }
     emitToRenderer("agent:done", { requestId, ...finalResult });
@@ -1988,7 +2404,8 @@ function registerIpc() {
     if (!text) throw new Error("Description du widget requise");
     const factory = getWidgetFactory();
     const result = factory.createFromDescription(text, { availableActions: discoverProjectActions(settings.projectRoot).actions });
-    return { ...result, state: widgetStatePayload() };
+    const folder = materializeWidgetWorkspace(result.instance);
+    return { ...result, folder, state: widgetStatePayload() };
   });
   ipcMain.handle("widget:instruction", (_event, { instanceId, text } = {}) => {
     const factory = getWidgetFactory();
@@ -2011,7 +2428,8 @@ function registerIpc() {
   ipcMain.handle("widget:instance:create", (_event, payload = {}) => {
     const factory = getWidgetFactory();
     const instance = factory.createInstance(payload);
-    return { instance, state: widgetStatePayload() };
+    const folder = materializeWidgetWorkspace(instance);
+    return { instance, folder, state: widgetStatePayload() };
   });
   ipcMain.handle("widget:instance:update", (_event, { instanceId, patch = {}, mode = "instance", variantName = null } = {}) => {
     const factory = getWidgetFactory();
@@ -2026,7 +2444,8 @@ function registerIpc() {
   ipcMain.handle("widget:instance:duplicate", (_event, { instanceId } = {}) => {
     const factory = getWidgetFactory();
     const instance = factory.duplicateInstance(instanceId);
-    return { instance, state: widgetStatePayload() };
+    const folder = materializeWidgetWorkspace(instance);
+    return { instance, folder, state: widgetStatePayload() };
   });
   ipcMain.handle("widget:instance:variant", (_event, { instanceId, name = null } = {}) => {
     const factory = getWidgetFactory();
@@ -2322,7 +2741,8 @@ function setupHub() {
         if (!text) throw new Error("Description du widget requise");
         const factory = getWidgetFactory();
         const result = factory.createFromDescription(text, { availableActions: discoverProjectActions(settings.projectRoot).actions });
-        return { ...result, state: widgetStatePayload() };
+        const folder = materializeWidgetWorkspace(result.instance);
+        return { ...result, folder, state: widgetStatePayload() };
       }
       case "widget.instruction": {
         const factory = getWidgetFactory();
@@ -2533,7 +2953,7 @@ app.whenReady().then(async () => {
   loadSettings();
   try {
     store = createStore(path.join(app.getPath("userData"), "source-browser.db"));
-    const session = store.createSession({ title: path.basename(settings.projectRoot) || "Session", url: "" });
+    const session = store.createSession({ title: path.basename(settings.projectRoot) || "Session", url: "", projectRoot: settings.projectRoot, tabId: 'tab-1' });
     currentSessionId = session.id;
   } catch (error) {
     console.warn("SQLite indisponible:", error.message);

@@ -29,6 +29,7 @@ interface CloneStudioProps {
   referenceImage: string | null;
   targetTech: string;
   targetUrl: string;
+  refreshKey?: number;
   deviceSize: { width: number; height: number } | null;
   viewportLabel?: string;
   inspectEnabled?: boolean;
@@ -70,12 +71,12 @@ export default function CloneStudio({
   referenceImage,
   targetTech,
   targetUrl,
+  refreshKey = 0,
   deviceSize,
   viewportLabel,
   inspectEnabled = false,
   onTargetReady,
   onClose,
-  onSendToAgent,
 }: CloneStudioProps) {
   const [viewMode, setViewMode] = useState<ViewMode>("split");
   const [splitPercent, setSplitPercent] = useState(50);
@@ -92,6 +93,9 @@ export default function CloneStudio({
   const [capturing, setCapturing] = useState(false);
   const [notice, setNotice] = useState<string | null>(null);
   const targetRef = useRef<CaptureWebview | null>(null);
+  useEffect(() => {
+    setTargetKey((value) => value + 1);
+  }, [targetUrl, refreshKey]);
   const refScrollRef = useRef<HTMLDivElement | null>(null);
   const targetScrollRef = useRef<HTMLDivElement | null>(null);
   const scrollingRef = useRef<"ref" | "target" | null>(null);
@@ -187,19 +191,6 @@ export default function CloneStudio({
     setVersions((prev) => [version, ...prev].slice(0, 12));
     setCapturing(false);
     setNotice(`Version ${version.label} capturée`);
-  };
-
-  const sendToAgent = () => {
-    const lines = [
-      "Clone Studio — reconstruction visuelle guidée par mesures.",
-      `Phase actuelle : ${phaseIndex + 1}/13 — ${PHASES[phaseIndex]}.`,
-      `Source : ${sourceType} — ${referenceLabel}.`,
-      `Technologie cible : ${targetTech}.`,
-      `URL cible : ${targetUrl}.`,
-      `Viewport : ${viewportLabel ?? (deviceSize ? `${deviceSize.width}×${deviceSize.height}` : "Desktop")}.`,
-      "Analyse la référence, produis un UI Blueprint mesuré (géométrie, styles calculés, hiérarchie, provenance et confiance), puis reconstruis progressivement en validant chaque phase avant de passer aux détails graphiques.",
-    ];
-    onSendToAgent?.(lines.join("\n"));
   };
 
   const gridStyle = showGrid
@@ -495,18 +486,18 @@ export default function CloneStudio({
           <button
             type="button"
             onClick={reloadReference}
-            title="Recharger la référence"
-            className="rounded border border-slate-700 bg-slate-800/60 p-1.5 text-slate-300 hover:border-sky-500/50 hover:text-sky-200"
+            title="Recharger la référence originale"
+            className="flex items-center gap-1 rounded border border-slate-700 bg-slate-800/60 px-1.5 py-1.5 text-[10px] text-slate-300 hover:border-sky-500/50 hover:text-sky-200"
           >
-            <RefreshCw size={11} />
+            <RefreshCw size={11} /> Référence
           </button>
           <button
             type="button"
             onClick={() => setTargetKey((value) => value + 1)}
-            title="Recharger le rendu cible"
-            className="rounded border border-slate-700 bg-slate-800/60 p-1.5 text-slate-300 hover:border-sky-500/50 hover:text-sky-200"
+            title="Recharger le rendu reconstruit"
+            className="flex items-center gap-1 rounded border border-slate-700 bg-slate-800/60 px-1.5 py-1.5 text-[10px] text-slate-300 hover:border-sky-500/50 hover:text-sky-200"
           >
-            <Eye size={11} />
+            <Eye size={11} /> Rendu
           </button>
           <button
             type="button"
@@ -516,15 +507,6 @@ export default function CloneStudio({
           >
             <Camera size={11} /> {capturing ? "Capture…" : "Capturer"}
           </button>
-          {onSendToAgent && (
-            <button
-              type="button"
-              onClick={sendToAgent}
-              className="flex items-center gap-1 rounded bg-sky-600 px-2 py-1.5 text-[10px] font-medium text-white hover:bg-sky-500"
-            >
-              Envoyer à l'agent
-            </button>
-          )}
           <button
             type="button"
             onClick={onClose}
